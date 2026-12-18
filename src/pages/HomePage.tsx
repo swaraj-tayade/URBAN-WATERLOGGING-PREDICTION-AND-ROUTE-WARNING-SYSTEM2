@@ -1,12 +1,28 @@
 import { useCallback } from 'react';
-import { ArrowRight, CloudRain, Navigation } from 'lucide-react';
+import { ArrowRight, Cloud, CloudDrizzle, CloudRain, Clock, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DataSourceNote } from '../components/DataSourceNote';
-import { LocationCard } from '../components/LocationCard';
-import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { RiskBadge } from '../components/RiskBadge';
+import { RouteFinder } from '../components/RouteFinder';
+import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { jalpathService } from '../services/jalpathService';
 import { deriveOverallRoadStatus, formatRelativeOrClockTime, RISK_TOKENS } from '../utils/risk';
+
+function WeatherConditionIcon({ intensity }: { intensity: string }) {
+  if (intensity === 'Heavy' || intensity === 'Moderate') {
+    return <CloudRain className="h-5 w-5 text-teal-700 dark:text-teal-400" aria-hidden="true" />;
+  }
+  if (intensity === 'Light') {
+    return (
+      <CloudDrizzle className="h-5 w-5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+    );
+  }
+  if (intensity === 'None') {
+    return <Cloud className="h-5 w-5 text-slate-600 dark:text-slate-300" aria-hidden="true" />;
+  }
+  return <Sun className="h-5 w-5 text-amber-500" aria-hidden="true" />;
+}
 
 export function HomePage() {
   const weatherState = useAsyncResource(
@@ -15,17 +31,22 @@ export function HomePage() {
   const locationsState = useAsyncResource(
     useCallback(() => jalpathService.getMonitoredLocations('all'), []),
   );
+  const alertsState = useAsyncResource(
+    useCallback(() => jalpathService.getAlerts('all'), []),
+  );
 
-  const isLoading = weatherState.isLoading || locationsState.isLoading;
-  const error = weatherState.error || locationsState.error;
+  const isLoading =
+    weatherState.isLoading || locationsState.isLoading || alertsState.isLoading;
+  const error = weatherState.error || locationsState.error || alertsState.error;
 
   const handleRetry = () => {
     weatherState.reload();
     locationsState.reload();
+    alertsState.reload();
   };
 
   if (isLoading) {
-    return <LoadingState label="Loading Pune weather and monitored road conditions..." />;
+    return <LoadingState label="Loading Pune weather and road conditions..." />;
   }
 
   if (error) {
@@ -34,154 +55,186 @@ export function HomePage() {
 
   const weather = weatherState.data;
   const locations = locationsState.data ?? [];
+  const alerts = alertsState.data ?? [];
   const overallStatus = deriveOverallRoadStatus(locations);
   const statusToken = RISK_TOKENS[overallStatus.level];
   const nextHours = weather?.hourly.slice(0, 4) ?? [];
 
+  const highRiskLocations = locations.filter((loc) => loc.predictedRisk === 'high');
+  const sortedAlerts = [...alerts].sort((a, b) => {
+    const rank = { high: 0, medium: 1, low: 2 };
+    return rank[a.riskLevel] - rank[b.riskLevel];
+  });
+  const topAlerts = sortedAlerts.slice(0, 3);
+
   return (
-    <div className="space-y-6">
-      {/* Page Title & Primary Action */}
-      <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${statusToken.bgClass} ${statusToken.textClass} ${statusToken.borderClass}`}
-              >
-                <span className={`h-2 w-2 rounded-full ${statusToken.dotClass}`} />
-                {overallStatus.headline}
-              </span>
-              <DataSourceNote source={locationsState.source} />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Pune Commuter Road Briefing
-            </h1>
-            <p className="text-sm text-slate-600">
-              {overallStatus.detail} Only monitored junctions are covered — check road conditions
-              before starting your trip.
-            </p>
-          </div>
-
-          <Link
-            to="/route"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
-          >
-            <Navigation className="h-4 w-4" />
-            Plan a Safer Route
-          </Link>
-        </div>
-      </section>
-
-      {/* Current Weather & Next Few Hours */}
+    <div className="space-y-5">
+      {/* A. Compact Weather Section (First thing users see) */}
       {weather && (
         <section
-          aria-labelledby="current-weather-heading"
-          className="rounded-lg border border-slate-200 bg-white p-5"
+          aria-labelledby="home-weather-heading"
+          className="rounded-lg border border-slate-200 bg-white p-4 transition-colors sm:p-5 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <CloudRain className="h-4 w-4 text-teal-700" />
-              <h2 id="current-weather-heading" className="text-base font-semibold text-slate-900">
-                Current Rainfall Situation — {weather.city}
-              </h2>
-            </div>
-            <Link
-              to="/forecast"
-              className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800"
-            >
-              Rain forecast
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Condition &amp; Temp
-              </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {weather.temperatureC}°C · {weather.currentCondition}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Current Rainfall
-              </p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-slate-900">
-                {weather.currentRainfallMmHr} mm/hr
-              </p>
-              <p className="text-xs text-slate-600">{weather.currentIntensity} intensity</p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Before You Travel
-              </p>
-              <p className="mt-1 text-sm text-slate-700">{weather.commuterAdvisory}</p>
-            </div>
-          </div>
-
-          {/* Next few hours rain strip */}
-          <div className="mt-5 border-t border-slate-100 pt-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span className="font-medium text-slate-700">Next few hours</span>
-              <span>Updated {formatRelativeOrClockTime(weather.lastUpdated)}</span>
-            </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {nextHours.map((slot) => (
-                <div
-                  key={slot.timeLabel}
-                  className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+            <div className="flex items-center gap-2.5">
+              <WeatherConditionIcon intensity={weather.currentIntensity} />
+              <div>
+                <h1
+                  id="home-weather-heading"
+                  className="text-base font-bold text-slate-900 sm:text-lg dark:text-white"
                 >
-                  <div>
-                    <span className="block font-mono text-xs font-medium text-slate-900">
-                      {slot.timeLabel}
-                    </span>
-                    <span className="block text-xs text-slate-500">{slot.intensity}</span>
-                  </div>
-                  <span className="font-mono text-sm font-semibold text-teal-800">
-                    {slot.rainfallMmHr} mm/h
-                  </span>
-                </div>
-              ))}
+                  {weather.temperatureC}°C · {weather.currentCondition} in {weather.city}
+                </h1>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Current rain:{' '}
+                  <span className="font-mono font-semibold text-slate-900 dark:text-slate-200">
+                    {weather.currentRainfallMmHr} mm/hr
+                  </span>{' '}
+                  ({weather.currentIntensity})
+                </p>
+              </div>
             </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                <Clock className="h-3.5 w-3.5" />
+                Updated {formatRelativeOrClockTime(weather.lastUpdated)}
+              </span>
+              <Link
+                to="/forecast"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
+              >
+                Full forecast
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-4 dark:border-slate-800">
+            {nextHours.map((slot) => (
+              <div
+                key={slot.timeLabel}
+                className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-1.5 text-xs dark:bg-slate-800/70"
+              >
+                <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
+                  {slot.timeLabel}
+                </span>
+                <span className="font-mono font-semibold text-teal-800 dark:text-teal-300">
+                  {slot.rainfallMmHr} mm/h
+                </span>
+              </div>
+            ))}
           </div>
         </section>
       )}
 
-      {/* Monitored Road Warnings */}
-      <section aria-labelledby="monitored-roads-heading" className="space-y-3">
+      {/* B. Prominent Route Finder (Second main section) */}
+      <RouteFinder compactHeader />
+
+      {/* C. Compact Road Conditions Section */}
+      <section
+        aria-labelledby="home-road-conditions-heading"
+        className="rounded-lg border border-slate-200 bg-white p-4 transition-colors sm:p-5 dark:border-slate-800 dark:bg-slate-900"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="monitored-roads-heading" className="text-base font-semibold text-slate-900">
-              Monitored Waterlogging Locations ({locations.length})
+          <div className="flex flex-wrap items-center gap-2">
+            <h2
+              id="home-road-conditions-heading"
+              className="text-base font-bold text-slate-900 dark:text-white"
+            >
+              Road Conditions
             </h2>
-            <p className="text-xs text-slate-500">
-              Predicted risk for selected Pune spots. Select a location for details.
-            </p>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusToken.bgClass} ${statusToken.textClass} ${statusToken.borderClass}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${statusToken.dotClass}`} />
+              {overallStatus.headline}
+            </span>
+            <DataSourceNote source={locationsState.source} />
           </div>
+
           <Link
             to="/map"
-            className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
           >
-            Open Risk Map
-            <ArrowRight className="h-3.5 w-3.5" />
+            View Risk Map
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        {locations.length === 0 ? (
-          <EmptyState
-            title="No monitored locations available"
-            description="Location predictions could not be found."
-          />
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {locations.map((loc) => (
-              <LocationCard key={loc.id} location={loc} />
-            ))}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {/* High-risk monitored locations */}
+          <div className="space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              High-Risk Monitored Spots
+            </h3>
+            {highRiskLocations.length === 0 ? (
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                No high-risk monitored locations at the moment.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                {highRiskLocations.map((loc) => (
+                  <li key={loc.id}>
+                    <Link
+                      to={`/locations/${loc.id}`}
+                      className="flex items-start justify-between gap-3 p-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {loc.name}
+                        </p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-slate-400">
+                          {loc.recommendedAction}
+                        </p>
+                      </div>
+                      <RiskBadge level={loc.predictedRisk} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        )}
+
+          {/* Important waterlogging alerts */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Important Alerts
+              </h3>
+              <Link
+                to="/alerts"
+                className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-400"
+              >
+                All alerts
+              </Link>
+            </div>
+            {topAlerts.length === 0 ? (
+              <p className="text-sm text-slate-600 dark:text-slate-400">No active alerts.</p>
+            ) : (
+              <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                {topAlerts.map((alert) => (
+                  <li key={alert.id}>
+                    <Link
+                      to={`/locations/${alert.locationId}`}
+                      className="flex items-start justify-between gap-3 p-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {alert.locationName}
+                        </p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-slate-400">
+                          {alert.description}
+                        </p>
+                      </div>
+                      <RiskBadge level={alert.riskLevel} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </section>
     </div>
   );

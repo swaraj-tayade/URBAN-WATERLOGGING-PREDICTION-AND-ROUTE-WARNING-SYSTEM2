@@ -8,11 +8,11 @@ import type {
 } from '../types/jalpath';
 import { apiRequest, hasConfiguredLiveBackend } from './apiClient';
 import {
-  buildSampleRoutePlan,
   SAMPLE_ALERTS,
   SAMPLE_MONITORED_LOCATIONS,
   SAMPLE_WEATHER_FORECAST,
 } from './mockData';
+import { routingService } from './routingService';
 
 /**
  * Domain service layer for JalPath.
@@ -108,23 +108,6 @@ export const jalpathService = {
     origin: string,
     destination: string,
   ): Promise<ServiceResult<RoutePlanResult>> {
-    if (hasConfiguredLiveBackend()) {
-      const data = await apiRequest<RoutePlanResult>('/routes/plan', {
-        method: 'POST',
-        body: JSON.stringify({ origin, destination }),
-      });
-      return {
-        data: { ...data, source: 'live' },
-        source: 'live',
-        fetchedAt: new Date().toISOString(),
-      };
-    }
-
-    const samplePlan = buildSampleRoutePlan(origin, destination);
-    return {
-      data: samplePlan,
-      source: 'sample',
-      fetchedAt: samplePlan.generatedAt,
-    };
+    return routingService.planRoutes(origin, destination);
   },
 };

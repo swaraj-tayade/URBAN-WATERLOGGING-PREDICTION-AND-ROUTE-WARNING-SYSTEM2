@@ -13,7 +13,7 @@ import type {
  * Every record is explicitly marked with `source: 'sample'`.
  */
 
-const SAMPLE_UPDATED_AT = '2026-12-11T19:15:00+05:30';
+const SAMPLE_UPDATED_AT = '2026-12-18T23:15:00+05:30';
 
 export const PUNE_CENTER: [number, number] = [18.5165, 73.8415];
 
@@ -105,16 +105,16 @@ export const SAMPLE_WEATHER_FORECAST: WeatherForecast = {
   lastUpdated: SAMPLE_UPDATED_AT,
   source: 'sample',
   hourly: [
-    { timeLabel: '19:30', rainfallMmHr: 14, intensity: 'Moderate', condition: 'Moderate rain' },
-    { timeLabel: '20:30', rainfallMmHr: 19, intensity: 'Heavy', condition: 'Heavy spell' },
-    { timeLabel: '21:30', rainfallMmHr: 15, intensity: 'Moderate', condition: 'Steady rain' },
-    { timeLabel: '22:30', rainfallMmHr: 10, intensity: 'Moderate', condition: 'Light-moderate rain' },
-    { timeLabel: '23:30', rainfallMmHr: 6, intensity: 'Light', condition: 'Light rain' },
-    { timeLabel: '00:30', rainfallMmHr: 4, intensity: 'Light', condition: 'Passing showers' },
-    { timeLabel: '01:30', rainfallMmHr: 3, intensity: 'Light', condition: 'Drizzle' },
-    { timeLabel: '02:30', rainfallMmHr: 2, intensity: 'Light', condition: 'Cloudy with drizzle' },
-    { timeLabel: '03:30', rainfallMmHr: 1, intensity: 'Light', condition: 'Mostly cloudy' },
-    { timeLabel: '04:30', rainfallMmHr: 0, intensity: 'None', condition: 'Overcast' },
+    { timeLabel: '23:30', rainfallMmHr: 14, intensity: 'Moderate', condition: 'Moderate rain' },
+    { timeLabel: '00:30', rainfallMmHr: 19, intensity: 'Heavy', condition: 'Heavy spell' },
+    { timeLabel: '01:30', rainfallMmHr: 15, intensity: 'Moderate', condition: 'Steady rain' },
+    { timeLabel: '02:30', rainfallMmHr: 10, intensity: 'Moderate', condition: 'Light-moderate rain' },
+    { timeLabel: '03:30', rainfallMmHr: 6, intensity: 'Light', condition: 'Light rain' },
+    { timeLabel: '04:30', rainfallMmHr: 4, intensity: 'Light', condition: 'Passing showers' },
+    { timeLabel: '05:30', rainfallMmHr: 3, intensity: 'Light', condition: 'Drizzle' },
+    { timeLabel: '06:30', rainfallMmHr: 2, intensity: 'Light', condition: 'Cloudy with drizzle' },
+    { timeLabel: '07:30', rainfallMmHr: 1, intensity: 'Light', condition: 'Mostly cloudy' },
+    { timeLabel: '08:30', rainfallMmHr: 0, intensity: 'None', condition: 'Overcast' },
   ],
 };
 
@@ -128,7 +128,7 @@ export const SAMPLE_ALERTS: WaterloggingAlert[] = [
       'High waterlogging risk predicted near Shivajinagar Underpass. Avoid this road if possible.',
     recommendedAction:
       'Use Fergusson College Road or Sangamwadi route until rainfall intensity eases.',
-    issuedAt: '2026-12-11T19:10:00+05:30',
+    issuedAt: '2026-12-18T23:10:00+05:30',
     source: 'sample',
   },
   {
@@ -140,7 +140,7 @@ export const SAMPLE_ALERTS: WaterloggingAlert[] = [
       'High waterlogging risk predicted near Dandekar Bridge approach. Avoid this road if possible.',
     recommendedAction:
       'Divert via Tilak Road or Sarasbaug road when travelling between Sinhagad Road and central Pune.',
-    issuedAt: '2026-12-11T19:05:00+05:30',
+    issuedAt: '2026-12-18T23:05:00+05:30',
     source: 'sample',
   },
   {
@@ -152,7 +152,7 @@ export const SAMPLE_ALERTS: WaterloggingAlert[] = [
       'Moderate rainfall expected. Drive with caution near Swargate Junction slip roads.',
     recommendedAction:
       'Keep to central lanes and expect slower bus and two-wheeler movement.',
-    issuedAt: '2026-12-11T18:50:00+05:30',
+    issuedAt: '2026-12-18T22:50:00+05:30',
     source: 'sample',
   },
   {
@@ -163,7 +163,7 @@ export const SAMPLE_ALERTS: WaterloggingAlert[] = [
     description:
       'Moderate rainfall expected. Drive with caution near monitored low-lying spots on Paud Road.',
     recommendedAction: 'Watch for shallow water pooling near Kothrud Depot entrance.',
-    issuedAt: '2026-12-11T18:40:00+05:30',
+    issuedAt: '2026-12-18T22:40:00+05:30',
     source: 'sample',
   },
   {
@@ -174,7 +174,7 @@ export const SAMPLE_ALERTS: WaterloggingAlert[] = [
     description:
       'Risk level has decreased near JM Road – Deccan Gymkhana as earlier showers lightened.',
     recommendedAction: 'Road remains passable; stay alert for slick markings near crossings.',
-    issuedAt: '2026-12-11T18:20:00+05:30',
+    issuedAt: '2026-12-18T22:20:00+05:30',
     source: 'sample',
   },
 ];
@@ -188,137 +188,229 @@ export const PUNE_LANDMARKS: PuneLandmark[] = [
   { id: 'sinhagad-road', name: 'Sinhagad Road (Rajaram Bridge)', area: 'Sinhagad Road', coordinates: { lat: 18.4906, lng: 73.8295 } },
   { id: 'baner', name: 'Baner (Balewadi Phata)', area: 'Baner', coordinates: { lat: 18.559, lng: 73.7868 } },
   { id: 'hadapsar', name: 'Hadapsar (Magarpatta)', area: 'Hadapsar', coordinates: { lat: 18.5089, lng: 73.9259 } },
+  { id: 'viman-nagar', name: 'Viman Nagar (Phoenix Chowk)', area: 'Viman Nagar', coordinates: { lat: 18.5621, lng: 73.9167 } },
+  { id: 'aundh', name: 'Aundh (Parihar Chowk)', area: 'Aundh', coordinates: { lat: 18.558, lng: 73.8075 } },
 ];
 
-interface SampleRoutePreset {
+interface SampleCorridorPreset {
   fromMatch: string[];
   toMatch: string[];
-  suggested: RouteOption;
-  alternative: RouteOption;
+  routes: RouteOption[];
 }
 
-const SAMPLE_ROUTE_PRESETS: SampleRoutePreset[] = [
+const SAMPLE_CORRIDOR_PRESETS: SampleCorridorPreset[] = [
   {
     fromMatch: ['kothrud', 'paud', 'karve'],
     toMatch: ['pune railway station', 'pune station', 'station', 'camp'],
-    suggested: {
-      id: 'kothrud-station-safer',
-      label: 'Lower reported waterlogging risk',
-      viaSummary: 'Via Karve Road → Deccan (JM Road) → Fergusson College Road → Bund Garden Road',
-      estimatedMinutes: 32,
-      distanceKm: 9.8,
-      overallRisk: 'medium',
-      hasHighRiskSpot: false,
-      monitoredLocationIds: ['kothrud-depot', 'jm-road-deccan'],
-      pathCoordinates: [
-        [18.5046, 73.8165],
-        [18.5074, 73.8245],
-        [18.5162, 73.8412],
-        [18.5236, 73.8411],
-        [18.5295, 73.8565],
-        [18.5289, 73.8744],
-      ],
-    },
-    alternative: {
-      id: 'kothrud-station-direct',
-      label: 'Direct route (passes high-risk spot)',
-      viaSummary: 'Via Karve Road → Lakdi Pul → Shivajinagar Underpass → RTO Chowk',
-      estimatedMinutes: 27,
-      distanceKm: 8.9,
-      overallRisk: 'high',
-      hasHighRiskSpot: true,
-      warningMessage:
-        'This route passes near Shivajinagar Underpass (High predicted risk). Avoid during heavy rainfall.',
-      monitoredLocationIds: ['kothrud-depot', 'shivajinagar-underpass'],
-      pathCoordinates: [
-        [18.5046, 73.8165],
-        [18.515, 73.838],
-        [18.5306, 73.8482],
-        [18.5308, 73.8615],
-        [18.5289, 73.8744],
-      ],
-    },
+    routes: [
+      {
+        id: 'kothrud-station-balanced',
+        title: 'Via Karve Rd, JM Rd & Bund Garden',
+        isRecommended: true,
+        viaSummary: 'Karve Road → Deccan (JM Road) → FC Road → Bund Garden Road',
+        estimatedMinutes: 30,
+        distanceKm: 9.4,
+        overallRisk: 'low',
+        highRiskCount: 0,
+        monitoredRiskCount: 1,
+        recommendationReason:
+          'Balances travel time and lower waterlogging risk by bypassing Shivajinagar Underpass.',
+        monitoredLocationIds: ['jm-road-deccan'],
+        pathCoordinates: [
+          [18.5046, 73.8165],
+          [18.5108, 73.8305],
+          [18.5196, 73.8415],
+          [18.5256, 73.8548],
+          [18.5289, 73.8744],
+        ],
+      },
+      {
+        id: 'kothrud-station-fast-risky',
+        title: 'Via Lakdi Pul & Shivajinagar Underpass',
+        isRecommended: false,
+        viaSummary: 'Karve Road → Lakdi Pul → Shivajinagar Underpass → RTO Chowk',
+        estimatedMinutes: 25,
+        distanceKm: 8.6,
+        overallRisk: 'high',
+        highRiskCount: 1,
+        monitoredRiskCount: 2,
+        recommendationReason:
+          'Shorter distance, but passes near a high-risk monitored underpass.',
+        warningMessage:
+          'Passes Shivajinagar Underpass (High predicted risk). Avoid during intense rainfall.',
+        monitoredLocationIds: ['kothrud-depot', 'shivajinagar-underpass'],
+        pathCoordinates: [
+          [18.5046, 73.8165],
+          [18.515, 73.838],
+          [18.5306, 73.8482],
+          [18.5308, 73.8615],
+          [18.5289, 73.8744],
+        ],
+      },
+      {
+        id: 'kothrud-station-sb-detour',
+        title: 'Via Paud Rd, SB Road & Sangamwadi',
+        isRecommended: false,
+        viaSummary: 'Paud Road → Senapati Bapat Road → Range Hills → Sangamwadi → Station',
+        estimatedMinutes: 37,
+        distanceKm: 11.1,
+        overallRisk: 'medium',
+        highRiskCount: 0,
+        monitoredRiskCount: 1,
+        recommendationReason:
+          'Avoids central underpasses, though longer with one medium-risk spot near Kothrud Depot.',
+        monitoredLocationIds: ['kothrud-depot'],
+        pathCoordinates: [
+          [18.5046, 73.8165],
+          [18.5074, 73.8077],
+          [18.528, 73.829],
+          [18.5385, 73.856],
+          [18.5289, 73.8744],
+        ],
+      },
+    ],
   },
   {
     fromMatch: ['sinhagad', 'rajaram', 'dattawadi'],
     toMatch: ['deccan', 'shivajinagar', 'jm road'],
-    suggested: {
-      id: 'sinhagad-deccan-safer',
-      label: 'Lower reported waterlogging risk',
-      viaSummary: 'Via Rajaram Bridge → Karve Nagar → Nal Stop → Deccan Gymkhana',
-      estimatedMinutes: 24,
-      distanceKm: 6.4,
-      overallRisk: 'low',
-      hasHighRiskSpot: false,
-      monitoredLocationIds: ['jm-road-deccan'],
-      pathCoordinates: [
-        [18.4906, 73.8295],
-        [18.4965, 73.8215],
-        [18.5064, 73.8292],
-        [18.5162, 73.8412],
-        [18.5196, 73.8415],
-      ],
-    },
-    alternative: {
-      id: 'sinhagad-deccan-direct',
-      label: 'Direct route (passes high-risk spot)',
-      viaSummary: 'Via Sinhagad Road → Dandekar Bridge → Tilak Road → Deccan',
-      estimatedMinutes: 20,
-      distanceKm: 5.5,
-      overallRisk: 'high',
-      hasHighRiskSpot: true,
-      warningMessage:
-        'Passes through Dandekar Bridge (High predicted risk). Runoff pooling may slow or block low lanes.',
-      monitoredLocationIds: ['dandekar-bridge', 'jm-road-deccan'],
-      pathCoordinates: [
-        [18.4906, 73.8295],
-        [18.4988, 73.837],
-        [18.5042, 73.843],
-        [18.5125, 73.8438],
-        [18.5196, 73.8415],
-      ],
-    },
+    routes: [
+      {
+        id: 'sinhagad-deccan-balanced',
+        title: 'Via Rajaram Bridge & Karve Nagar',
+        isRecommended: true,
+        viaSummary: 'Rajaram Bridge → Karve Nagar → Nal Stop → Deccan Gymkhana',
+        estimatedMinutes: 24,
+        distanceKm: 6.4,
+        overallRisk: 'low',
+        highRiskCount: 0,
+        monitoredRiskCount: 1,
+        recommendationReason:
+          'Lower waterlogging risk corridor avoiding the low-lying Dandekar Bridge junction.',
+        monitoredLocationIds: ['jm-road-deccan'],
+        pathCoordinates: [
+          [18.4906, 73.8295],
+          [18.4965, 73.8215],
+          [18.5064, 73.8292],
+          [18.5162, 73.8412],
+          [18.5196, 73.8415],
+        ],
+      },
+      {
+        id: 'sinhagad-deccan-direct',
+        title: 'Via Sinhagad Rd & Dandekar Bridge',
+        isRecommended: false,
+        viaSummary: 'Sinhagad Road → Dandekar Bridge → Tilak Road → Deccan',
+        estimatedMinutes: 19,
+        distanceKm: 5.5,
+        overallRisk: 'high',
+        highRiskCount: 1,
+        monitoredRiskCount: 2,
+        recommendationReason:
+          'Fastest path on paper, but crosses a high-risk monitored bridge approach.',
+        warningMessage:
+          'Passes Dandekar Bridge (High predicted risk). Runoff pooling may slow traffic.',
+        monitoredLocationIds: ['dandekar-bridge', 'jm-road-deccan'],
+        pathCoordinates: [
+          [18.4906, 73.8295],
+          [18.4988, 73.837],
+          [18.5042, 73.843],
+          [18.5125, 73.8438],
+          [18.5196, 73.8415],
+        ],
+      },
+      {
+        id: 'sinhagad-deccan-kothrud',
+        title: 'Via Warje Flyover & Paud Rd',
+        isRecommended: false,
+        viaSummary: 'Rajaram Bridge → Warje Bypass → Paud Road → Garware Chowk',
+        estimatedMinutes: 32,
+        distanceKm: 8.8,
+        overallRisk: 'medium',
+        highRiskCount: 0,
+        monitoredRiskCount: 1,
+        recommendationReason:
+          'Avoids riverfront bridges, adding extra distance along Paud Road.',
+        monitoredLocationIds: ['kothrud-depot'],
+        pathCoordinates: [
+          [18.4906, 73.8295],
+          [18.489, 73.805],
+          [18.5074, 73.8077],
+          [18.5162, 73.8412],
+        ],
+      },
+    ],
   },
   {
-    fromMatch: ['baner', 'balewadi', 'shivajinagar'],
+    fromMatch: ['baner', 'balewadi', 'aundh'],
     toMatch: ['swargate', 'hadapsar', 'katraj'],
-    suggested: {
-      id: 'baner-swargate-safer',
-      label: 'Lower reported waterlogging risk',
-      viaSummary: 'Via University Circle → SB Road → Law College Road → Tilak Road → Swargate',
-      estimatedMinutes: 36,
-      distanceKm: 11.4,
-      overallRisk: 'medium',
-      hasHighRiskSpot: false,
-      monitoredLocationIds: ['jm-road-deccan', 'swargate-junction'],
-      pathCoordinates: [
-        [18.559, 73.7868],
-        [18.545, 73.821],
-        [18.526, 73.8285],
-        [18.515, 73.8365],
-        [18.509, 73.851],
-        [18.5018, 73.8636],
-      ],
-    },
-    alternative: {
-      id: 'baner-swargate-direct',
-      label: 'Direct route (passes high-risk spot)',
-      viaSummary: 'Via Ganeshkhind Road → Shivajinagar Underpass → Bajirao Road → Swargate',
-      estimatedMinutes: 31,
-      distanceKm: 10.6,
-      overallRisk: 'high',
-      hasHighRiskSpot: true,
-      warningMessage:
-        'Passes through Shivajinagar Underpass (High predicted risk). Use SB Road detour instead.',
-      monitoredLocationIds: ['shivajinagar-underpass', 'swargate-junction'],
-      pathCoordinates: [
-        [18.559, 73.7868],
-        [18.543, 73.829],
-        [18.5306, 73.8482],
-        [18.514, 73.855],
-        [18.5018, 73.8636],
-      ],
-    },
+    routes: [
+      {
+        id: 'baner-swargate-sb',
+        title: 'Via SB Road & Tilak Road',
+        isRecommended: true,
+        viaSummary: 'University Circle → SB Road → Law College Road → Tilak Road → Swargate',
+        estimatedMinutes: 35,
+        distanceKm: 11.4,
+        overallRisk: 'medium',
+        highRiskCount: 0,
+        monitoredRiskCount: 2,
+        recommendationReason:
+          'Lower waterlogging risk than the central underpass route with manageable travel time.',
+        monitoredLocationIds: ['jm-road-deccan', 'swargate-junction'],
+        pathCoordinates: [
+          [18.559, 73.7868],
+          [18.545, 73.821],
+          [18.526, 73.8285],
+          [18.515, 73.8365],
+          [18.509, 73.851],
+          [18.5018, 73.8636],
+        ],
+      },
+      {
+        id: 'baner-swargate-underpass',
+        title: 'Via Ganeshkhind Rd & Shivajinagar',
+        isRecommended: false,
+        viaSummary: 'Ganeshkhind Road → Shivajinagar Underpass → Bajirao Road → Swargate',
+        estimatedMinutes: 30,
+        distanceKm: 10.5,
+        overallRisk: 'high',
+        highRiskCount: 1,
+        monitoredRiskCount: 2,
+        recommendationReason:
+          'Shorter commute, but passes through Shivajinagar Underpass (high risk).',
+        warningMessage:
+          'Passes Shivajinagar Underpass (High predicted risk). Use SB Road detour instead.',
+        monitoredLocationIds: ['shivajinagar-underpass', 'swargate-junction'],
+        pathCoordinates: [
+          [18.559, 73.7868],
+          [18.543, 73.829],
+          [18.5306, 73.8482],
+          [18.514, 73.855],
+          [18.5018, 73.8636],
+        ],
+      },
+      {
+        id: 'baner-swargate-kothrud',
+        title: 'Via Pashan & Karve Nagar Bypass',
+        isRecommended: false,
+        viaSummary: 'Pashan Road → Chandni Chowk → Kothrud → Sarasbaug → Swargate',
+        estimatedMinutes: 42,
+        distanceKm: 13.8,
+        overallRisk: 'medium',
+        highRiskCount: 0,
+        monitoredRiskCount: 2,
+        recommendationReason:
+          'Outer ring detour avoiding city-center bottlenecks, though significantly longer.',
+        monitoredLocationIds: ['kothrud-depot', 'swargate-junction'],
+        pathCoordinates: [
+          [18.559, 73.7868],
+          [18.535, 73.788],
+          [18.5074, 73.8077],
+          [18.499, 73.842],
+          [18.5018, 73.8636],
+        ],
+      },
+    ],
   },
 ];
 
@@ -342,7 +434,7 @@ export function buildSampleRoutePlan(origin: string, destination: string): Route
   const originLower = cleanOrigin.toLowerCase();
   const destLower = cleanDest.toLowerCase();
 
-  const preset = SAMPLE_ROUTE_PRESETS.find((candidate) => {
+  const preset = SAMPLE_CORRIDOR_PRESETS.find((candidate) => {
     const forward =
       candidate.fromMatch.some((k) => originLower.includes(k)) &&
       candidate.toMatch.some((k) => destLower.includes(k));
@@ -357,27 +449,30 @@ export function buildSampleRoutePlan(origin: string, destination: string): Route
       preset.toMatch.some((k) => originLower.includes(k)) &&
       preset.fromMatch.some((k) => destLower.includes(k));
 
-    const reversePath = (coords: [number, number][]) => [...coords].reverse();
+    const routes = preset.routes.map((route) =>
+      isReverse
+        ? { ...route, pathCoordinates: [...route.pathCoordinates].reverse() }
+        : route,
+    );
+    const recommended = routes.find((r) => r.isRecommended) ?? routes[0];
 
     return {
       originLabel: cleanOrigin,
       destinationLabel: cleanDest,
-      suggestedRoute: isReverse
-        ? { ...preset.suggested, pathCoordinates: reversePath(preset.suggested.pathCoordinates) }
-        : preset.suggested,
-      alternativeRoute: isReverse
-        ? { ...preset.alternative, pathCoordinates: reversePath(preset.alternative.pathCoordinates) }
-        : preset.alternative,
+      routes,
+      recommendedRouteId: recommended.id,
       generatedAt: SAMPLE_UPDATED_AT,
       source: 'sample',
     };
   }
 
-  // Generic sample route between two Pune points avoiding high-risk monitored locations
+  // Deterministic sample routes for any other Pune pair
   const startCoord = findLandmarkCoordinates(cleanOrigin, [18.5074, 73.8077]);
   const endCoord = findLandmarkCoordinates(cleanDest, [18.5289, 73.8744]);
-  const midSafeLat = (startCoord[0] + endCoord[0]) / 2 + 0.004;
-  const midSafeLng = (startCoord[1] + endCoord[1]) / 2 - 0.004;
+  const midSafeLat = (startCoord[0] + endCoord[0]) / 2 + 0.005;
+  const midSafeLng = (startCoord[1] + endCoord[1]) / 2 - 0.005;
+  const outerLat = (startCoord[0] + endCoord[0]) / 2 - 0.007;
+  const outerLng = (startCoord[1] + endCoord[1]) / 2 + 0.006;
 
   const isNearShivajinagar =
     originLower.includes('shivaji') ||
@@ -387,17 +482,19 @@ export function buildSampleRoutePlan(origin: string, destination: string): Route
 
   const riskySpot = isNearShivajinagar ? SAMPLE_MONITORED_LOCATIONS[0] : SAMPLE_MONITORED_LOCATIONS[1];
 
-  return {
-    originLabel: cleanOrigin,
-    destinationLabel: cleanDest,
-    suggestedRoute: {
-      id: 'sample-safer-custom',
-      label: 'Lower reported waterlogging risk',
-      viaSummary: `Detour corridor avoiding ${riskySpot.name} via Deccan & elevated arterial roads`,
+  const routes: RouteOption[] = [
+    {
+      id: 'sample-balanced-route',
+      title: 'Via Deccan & Elevated Arterial Roads',
+      isRecommended: true,
+      viaSummary: `Detour corridor avoiding ${riskySpot.name} via Deccan Gymkhana`,
       estimatedMinutes: 28,
-      distanceKm: 8.2,
-      overallRisk: 'medium',
-      hasHighRiskSpot: false,
+      distanceKm: 8.4,
+      overallRisk: 'low',
+      highRiskCount: 0,
+      monitoredRiskCount: 1,
+      recommendationReason:
+        'Balances travel time while avoiding monitored high-risk waterlogging spots.',
       monitoredLocationIds: ['jm-road-deccan'],
       pathCoordinates: [
         startCoord,
@@ -406,15 +503,19 @@ export function buildSampleRoutePlan(origin: string, destination: string): Route
         endCoord,
       ],
     },
-    alternativeRoute: {
-      id: 'sample-alt-custom',
-      label: 'Direct route (passes high-risk spot)',
-      viaSummary: `Shortest alignment passing near ${riskySpot.name}`,
+    {
+      id: 'sample-direct-risky',
+      title: `Via ${riskySpot.area} Direct Alignment`,
+      isRecommended: false,
+      viaSummary: `Direct road passing near ${riskySpot.name}`,
       estimatedMinutes: 23,
-      distanceKm: 7.1,
+      distanceKm: 7.3,
       overallRisk: 'high',
-      hasHighRiskSpot: true,
-      warningMessage: `Passes near ${riskySpot.name} (${riskySpot.predictedRisk.toUpperCase()} predicted risk). Avoid if heavy rain continues.`,
+      highRiskCount: 1,
+      monitoredRiskCount: 1,
+      recommendationReason:
+        'Shorter distance, but passes near a high-risk monitored location.',
+      warningMessage: `Passes near ${riskySpot.name} (${riskySpot.predictedRisk.toUpperCase()} predicted risk). Avoid during heavy rain.`,
       monitoredLocationIds: [riskySpot.id],
       pathCoordinates: [
         startCoord,
@@ -422,6 +523,33 @@ export function buildSampleRoutePlan(origin: string, destination: string): Route
         endCoord,
       ],
     },
+    {
+      id: 'sample-outer-detour',
+      title: 'Via Swargate & Outer Bypass',
+      isRecommended: false,
+      viaSummary: 'Southern connector avoiding inner underpasses',
+      estimatedMinutes: 35,
+      distanceKm: 10.2,
+      overallRisk: 'medium',
+      highRiskCount: 0,
+      monitoredRiskCount: 1,
+      recommendationReason:
+        'Longer alternative with moderate rain exposure near Swargate Junction.',
+      monitoredLocationIds: ['swargate-junction'],
+      pathCoordinates: [
+        startCoord,
+        [outerLat, outerLng],
+        [18.5018, 73.8636],
+        endCoord,
+      ],
+    },
+  ];
+
+  return {
+    originLabel: cleanOrigin,
+    destinationLabel: cleanDest,
+    routes,
+    recommendedRouteId: routes[0].id,
     generatedAt: SAMPLE_UPDATED_AT,
     source: 'sample',
   };

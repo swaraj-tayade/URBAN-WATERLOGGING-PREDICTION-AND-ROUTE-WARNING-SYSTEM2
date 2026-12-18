@@ -17,6 +17,12 @@ const ALERT_FILTERS: { value: AlertFilter; label: string }[] = [
   { value: 'low', label: 'Low' },
 ];
 
+const RISK_PRIORITY: Record<RiskLevel, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
+
 export function AlertsPage() {
   const [filter, setFilter] = useState<AlertFilter>('all');
 
@@ -28,11 +34,17 @@ export function AlertsPage() {
     reload,
   } = useAsyncResource(useCallback(() => jalpathService.getAlerts('all'), []));
 
-  const filteredAlerts = useMemo(() => {
+  const sortedAlerts = useMemo(() => {
     if (!allAlerts) return [];
-    if (filter === 'all') return allAlerts;
-    return allAlerts.filter((alert) => alert.riskLevel === filter);
-  }, [allAlerts, filter]);
+    return [...allAlerts].sort(
+      (a, b) => RISK_PRIORITY[a.riskLevel] - RISK_PRIORITY[b.riskLevel],
+    );
+  }, [allAlerts]);
+
+  const filteredAlerts = useMemo(() => {
+    if (filter === 'all') return sortedAlerts;
+    return sortedAlerts.filter((alert) => alert.riskLevel === filter);
+  }, [sortedAlerts, filter]);
 
   const counts = useMemo(() => {
     const items = allAlerts ?? [];
@@ -57,29 +69,28 @@ export function AlertsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Waterlogging Alerts
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+              Alerts
             </h1>
             <DataSourceNote source={source} />
           </div>
-          <p className="mt-1 text-sm text-slate-600">
-            Predicted road warnings for monitored Pune locations. Sample alerts are labelled until
-            live feeds are connected.
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            High-risk road warnings appear first.
           </p>
         </div>
 
         <Link
           to="/route"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
         >
           <Navigation className="h-4 w-4" />
-          Plan a Safer Route
+          Plan Route
         </Link>
       </div>
 
       {/* Filter Pills */}
       <div
-        className="flex flex-wrap gap-2 rounded-lg border border-slate-200 bg-white p-3"
+        className="flex flex-wrap gap-2 rounded-lg border border-slate-200 bg-white p-3 transition-colors dark:border-slate-800 dark:bg-slate-900"
         role="group"
         aria-label="Filter alerts by risk level"
       >
@@ -94,7 +105,7 @@ export function AlertsPage() {
               className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 active
                   ? 'bg-teal-700 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
               {option.label} ({counts[option.value]})

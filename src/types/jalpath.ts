@@ -65,14 +65,25 @@ export interface PuneLandmark {
   coordinates: Coordinates;
 }
 
-export interface RouteOption {
+export interface LocationSuggestion {
   id: string;
   label: string;
+  area: string;
+  coordinates: Coordinates;
+  source: DataSource;
+}
+
+export interface RouteOption {
+  id: string;
+  title: string;
+  isRecommended: boolean;
   viaSummary: string;
   estimatedMinutes: number;
   distanceKm: number;
   overallRisk: RiskLevel;
-  hasHighRiskSpot: boolean;
+  highRiskCount: number;
+  monitoredRiskCount: number;
+  recommendationReason: string;
   warningMessage?: string;
   monitoredLocationIds: string[];
   pathCoordinates: [number, number][];
@@ -81,8 +92,8 @@ export interface RouteOption {
 export interface RoutePlanResult {
   originLabel: string;
   destinationLabel: string;
-  suggestedRoute: RouteOption;
-  alternativeRoute?: RouteOption;
+  routes: RouteOption[];
+  recommendedRouteId: string;
   generatedAt: string;
   source: DataSource;
 }

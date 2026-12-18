@@ -39,122 +39,156 @@ export function RainForecastPage() {
 
   const maxMm = Math.max(25, ...forecast.hourly.map((h) => h.rainfallMmHr));
   const activeHour = forecast.hourly[selectedHourIndex] ?? forecast.hourly[0];
+  const isRiskPeriod = (rainfallMmHr: number) => rainfallMmHr >= 12;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Pune Rain Forecast
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+              Rain Forecast
             </h1>
             <DataSourceNote source={source} />
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {forecast.areaLabel} · Updated {formatRelativeOrClockTime(forecast.lastUpdated)}
           </p>
         </div>
 
         <Link
           to="/map"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           View Risk Map
         </Link>
       </div>
 
-      {/* Warning Banner when rainfall raises waterlogging risk */}
+      {/* Warning Banner for periods raising waterlogging risk */}
       {forecast.increasesWaterloggingRisk && (
         <div
-          className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:flex-row sm:items-center sm:justify-between dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-100"
           role="alert"
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" />
             <div>
               <p className="text-sm font-semibold">
-                Forecast rainfall may increase waterlogging risk
+                Rainfall may raise waterlogging risk over the next 3 hours
               </p>
-              <p className="mt-0.5 text-sm text-amber-900">{forecast.commuterAdvisory}</p>
+              <p className="mt-0.5 text-sm text-amber-900 dark:text-amber-200">
+                {forecast.commuterAdvisory}
+              </p>
             </div>
           </div>
           <Link
             to="/route"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800"
           >
             <Navigation className="h-3.5 w-3.5" />
-            Plan Safer Route
+            Plan Route
           </Link>
         </div>
       )}
 
-      {/* Current Conditions & Expected Totals */}
+      {/* Current Conditions */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Current Weather
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900">{forecast.temperatureC}°C</p>
-          <p className="mt-0.5 text-sm text-slate-600">{forecast.currentCondition}</p>
+          <p className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
+            {forecast.temperatureC}°C
+          </p>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+            {forecast.currentCondition}
+          </p>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Current Intensity
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Current Rainfall
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-slate-900">
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-slate-900 dark:text-white">
             {forecast.currentRainfallMmHr} mm/hr
           </p>
-          <p className="mt-0.5 text-sm text-slate-600">{forecast.currentIntensity} rainfall</p>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+            {forecast.currentIntensity} intensity
+          </p>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Next 3 Hours Total
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Next 3 Hours
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-teal-800">
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-teal-700 dark:text-teal-400">
             {forecast.nextThreeHoursTotalMm} mm
           </p>
-          <p className="mt-0.5 text-sm text-slate-600">Peak spell expected shortly</p>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+            Expected rainfall total
+          </p>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Next 6 Hours Total
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Next 6 Hours
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-slate-900">
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-slate-900 dark:text-white">
             {forecast.nextSixHoursTotalMm} mm
           </p>
-          <p className="mt-0.5 text-sm text-slate-600">Gradual easing overnight</p>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+            Expected rainfall total
+          </p>
         </div>
       </section>
 
-      {/* Clean Interactive Hourly Rainfall Chart */}
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Hourly Rainfall Chart */}
+      <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <CloudRain className="h-4 w-4 text-teal-700" />
-            <h2 className="text-base font-semibold text-slate-900">
+            <CloudRain className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Hourly Rainfall Forecast (mm/hr)
             </h2>
           </div>
-          {activeHour && (
-            <div className="text-xs text-slate-600">
-              Selected:{' '}
-              <span className="font-mono font-semibold text-slate-900">{activeHour.timeLabel}</span>{' '}
-              — {activeHour.rainfallMmHr} mm/hr ({activeHour.intensity} · {activeHour.condition})
-            </div>
-          )}
+
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" />
+              Higher waterlogging risk period
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-teal-600" />
+              Light / easing rain
+            </span>
+          </div>
         </div>
 
-        <div className="mt-5 overflow-x-auto pb-2">
-          <div className="min-w-[540px]">
-            <div className="flex h-52 items-end gap-2 border-b border-slate-200 pb-2 pt-6">
+        {activeHour && (
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+            Selected:{' '}
+            <span className="font-mono font-semibold text-slate-900 dark:text-white">
+              {activeHour.timeLabel}
+            </span>{' '}
+            — {activeHour.rainfallMmHr} mm/hr ({activeHour.intensity} · {activeHour.condition})
+          </p>
+        )}
+
+        <div className="mt-4 overflow-x-auto pb-2">
+          <div className="min-w-[520px]">
+            <div className="flex h-52 items-end gap-2 border-b border-slate-200 pb-2 pt-6 dark:border-slate-800">
               {forecast.hourly.map((hour, index) => {
                 const heightPct = Math.max(4, Math.round((hour.rainfallMmHr / maxMm) * 100));
                 const isSelected = index === selectedHourIndex;
-                const isHeavy = hour.intensity === 'Heavy';
+                const highRiskPeriod = isRiskPeriod(hour.rainfallMmHr);
+
+                const barColor = highRiskPeriod
+                  ? isSelected
+                    ? 'bg-amber-600 dark:bg-amber-500'
+                    : 'bg-amber-500/80 group-hover:bg-amber-600 dark:bg-amber-500/70'
+                  : isSelected
+                    ? 'bg-teal-700 dark:bg-teal-500'
+                    : 'bg-teal-600/50 group-hover:bg-teal-700/80 dark:bg-teal-500/45 dark:group-hover:bg-teal-500/75';
 
                 return (
                   <button
@@ -164,18 +198,12 @@ export function RainForecastPage() {
                     className="group flex h-full flex-1 flex-col items-center justify-end focus:outline-none"
                     aria-label={`${hour.timeLabel}: ${hour.rainfallMmHr} mm per hour, ${hour.intensity}`}
                   >
-                    <span className="mb-1.5 font-mono text-[11px] font-medium text-slate-700">
+                    <span className="mb-1.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300">
                       {hour.rainfallMmHr}
                     </span>
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className={`w-full max-w-10 rounded-t transition-colors ${
-                        isSelected
-                          ? 'bg-teal-700'
-                          : isHeavy
-                            ? 'bg-teal-600 group-hover:bg-teal-700'
-                            : 'bg-teal-600/45 group-hover:bg-teal-600/75'
-                      }`}
+                      className={`w-full max-w-10 rounded-t transition-colors ${barColor}`}
                     />
                   </button>
                 );
@@ -186,7 +214,9 @@ export function RainForecastPage() {
                 <div
                   key={hour.timeLabel}
                   className={`flex-1 text-center font-mono text-xs ${
-                    index === selectedHourIndex ? 'font-semibold text-teal-800' : 'text-slate-500'
+                    index === selectedHourIndex
+                      ? 'font-semibold text-teal-700 dark:text-teal-400'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {hour.timeLabel}
@@ -196,33 +226,44 @@ export function RainForecastPage() {
           </div>
         </div>
 
-        {/* Hourly Breakdown Table */}
-        <div className="mt-6 overflow-x-auto border-t border-slate-100 pt-4">
+        {/* Hourly Table */}
+        <div className="mt-6 overflow-x-auto border-t border-slate-100 pt-4 dark:border-slate-800">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 <th className="py-2 pr-4 font-semibold">Time</th>
                 <th className="py-2 pr-4 font-semibold">Rainfall</th>
                 <th className="py-2 pr-4 font-semibold">Intensity</th>
-                <th className="py-2 font-semibold">Expected Condition</th>
+                <th className="py-2 font-semibold">Road Risk Impact</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
-              {forecast.hourly.map((hour) => (
-                <tr key={hour.timeLabel} className="text-slate-700">
-                  <td className="py-2.5 pr-4 font-mono text-xs font-medium text-slate-900">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
-                      {hour.timeLabel}
-                    </span>
-                  </td>
-                  <td className="py-2.5 pr-4 font-mono font-medium text-slate-900">
-                    {hour.rainfallMmHr} mm/hr
-                  </td>
-                  <td className="py-2.5 pr-4">{hour.intensity}</td>
-                  <td className="py-2.5 text-slate-600">{hour.condition}</td>
-                </tr>
-              ))}
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {forecast.hourly.map((hour) => {
+                const elevated = isRiskPeriod(hour.rainfallMmHr);
+                return (
+                  <tr key={hour.timeLabel} className="text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 pr-4 font-mono text-xs font-medium text-slate-900 dark:text-slate-100">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                        {hour.timeLabel}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono font-medium text-slate-900 dark:text-slate-100">
+                      {hour.rainfallMmHr} mm/hr
+                    </td>
+                    <td className="py-2.5 pr-4">{hour.intensity}</td>
+                    <td className="py-2.5">
+                      {elevated ? (
+                        <span className="font-medium text-amber-800 dark:text-amber-300">
+                          Elevated waterlogging risk
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 dark:text-slate-400">Normal wet road</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

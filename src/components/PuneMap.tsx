@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import type { MonitoredLocation } from '../types/jalpath';
+import type { MonitoredLocation, RiskLevel } from '../types/jalpath';
 import { PUNE_CENTER } from '../services/mockData';
 import { RISK_TOKENS } from '../utils/risk';
 
 export interface MapRouteLayer {
+  id: string;
   path: [number, number][];
-  variant: 'primary' | 'alternative';
+  risk: RiskLevel;
+  isSelected: boolean;
   label?: string;
 }
 
@@ -20,6 +22,7 @@ interface PuneMapProps {
   selectedLocationId?: string | null;
   onSelectLocation?: (location: MonitoredLocation) => void;
   routes?: MapRouteLayer[];
+  onSelectRoute?: (routeId: string) => void;
   originMarker?: MapEndpoint;
   destinationMarker?: MapEndpoint;
   center?: [number, number];
@@ -31,7 +34,7 @@ interface PuneMapProps {
 
 function createRiskMarkerIcon(color: string, borderColor: string, isSelected: boolean): L.DivIcon {
   const size = isSelected ? 24 : 18;
-  const ring = isSelected ? 'box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.25);' : '';
+  const ring = isSelected ? 'box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.3);' : '';
 
   return L.divIcon({
     className: 'jalpath-marker-icon',
@@ -50,11 +53,32 @@ function createEndpointIcon(text: string, bg: string): L.DivIcon {
   });
 }
 
+function getRouteStrokeStyle(route: MapRouteLayer): L.PolylineOptions {
+  if (route.isSelected) {
+    return {
+      color: route.risk === 'high' ? '#dc2626' : '#0f766e',
+      weight: 6,
+      opacity: 0.96,
+    };
+  }
+
+  const unselectedColor =
+    route.risk === 'high' ? '#ef4444' : route.risk === 'medium' ? '#f59e0b' : '#64748b';
+
+  return {
+    color: unselectedColor,
+    weight: 3.5,
+    opacity: 0.65,
+    dashArray: '6, 6',
+  };
+}
+
 export function PuneMap({
   locations,
   selectedLocationId = null,
   onSelectLocation,
   routes = [],
+  onSelectRoute,
   originMarker,
   destinationMarker,
   center = PUNE_CENTER,
@@ -66,8 +90,12 @@ export function PuneMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
-  const onSelectRef = useRef(onSelectLocation);
-  onSelectRef.current = onSelectLocation;
+  const onSelectLocationRef = useRef(onSelectLocation);
+  const onSelectRouteRef = useRef(onSelectRoute);
+  const hasFitRouteBoundsRef = useRef<string>('');
+
+  onSelectLocationRef.current = onSelectLocation;
+  onSelectRouteRef.current = onSelectRoute;
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -120,23 +148,23 @@ export function PuneMap({
     group.clearLayers();
     const boundsPoints: L.LatLngExpression[] = [];
 
-    // Draw alternative routes first so primary route renders cleanly on top
-    const orderedRoutes = [...routes].sort((a, b) =>
-      a.variant === b.variant ? 0 : a.variant === 'alternative' ? -1 : 1,
-    );
+    // Draw unselected routes first so the selected route renders cleanly on top
+    const orderedRoutes = [...routes].sort((a, b) => Number(a.isSelected) - Number(b.isSelected));
 
     orderedRoutes.forEach((route) => {
       if (route.path.length < 2) return;
-      const isPrimary = route.variant === 'primary';
-      const polyline = L.polyline(route.path, {
-        color: isPrimary ? '#0f766e' : '#dc2626',
-        weight: isPrimary ? 5 : 3.5,
-        opacity: isPrimary ? 0.92 : 0.72,
-        dashArray: isPrimary ? undefined : '7, 7',
-      });
+      const polyline = L.polyline(route.path, getRouteStrokeStyle(route));
+
       if (route.label) {
         polyline.bindTooltip(route.label, { sticky: true });
       }
+
+      if (onSelectRouteRef.current) {
+        polyline.on('click', () => {
+          onSelectRouteRef.current?.(route.id);
+        });
+      }
+
       polyline.addTo(group);
       route.path.forEach((pt) => boundsPoints.push(pt));
     });
@@ -177,14 +205,16 @@ export function PuneMap({
       });
 
       marker.on('click', () => {
-        onSelectRef.current?.(loc);
+        onSelectLocationRef.current?.(loc);
       });
 
       marker.addTo(group);
       boundsPoints.push(latLng);
     });
 
-    if (fitToBounds && boundsPoints.length > 0) {
+    const routeSignature = routes.map((r) => r.id).join('|') + `:${locations.length}`;
+    if (fitToBounds && boundsPoints.length > 0 && hasFitRouteBoundsRef.current !== routeSignature) {
+      hasFitRouteBoundsRef.current = routeSignature;
       const bounds = L.latLngBounds(boundsPoints);
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
     }
@@ -195,7 +225,7 @@ export function PuneMap({
       ref={containerRef}
       role="region"
       aria-label={ariaLabel}
-      className={`overflow-hidden rounded-lg border border-slate-200 bg-slate-100 ${className}`}
+      className={`overflow-hidden rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 ${className}`}
     />
   );
 }
