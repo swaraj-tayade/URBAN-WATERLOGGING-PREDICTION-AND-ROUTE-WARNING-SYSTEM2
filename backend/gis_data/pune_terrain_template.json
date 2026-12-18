@@ -1,0 +1,18 @@
+{
+  "status": "template_only_gis_not_imported",
+  "note": "Copy to pune_terrain_export.json with actual QGIS DEM results when available.",
+  "dem_source": "SRTM / Cartosat (pending)",
+  "crs": "EPSG:4326",
+  "locations": [
+    {
+      "location_id": "shivajinagar-underpass",
+      "elevation_m": null,
+      "slope_deg": null,
+      "flow_direction": null,
+      "flow_accumulation": null,
+      "catchment_area_ha": null,
+      "low_point_area_m2": null,
+      "gis_source": "Pending QGIS DEM import"
+    }
+  ]
+}

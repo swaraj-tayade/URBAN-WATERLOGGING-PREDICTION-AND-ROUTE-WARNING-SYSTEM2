@@ -7,7 +7,11 @@ import { RouteFinder } from '../components/RouteFinder';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { jalpathService } from '../services/jalpathService';
-import { deriveOverallRoadStatus, formatRelativeOrClockTime, RISK_TOKENS } from '../utils/risk';
+import {
+  deriveOverallRoadStatus,
+  formatRelativeOrClockTime,
+  getRiskTokens,
+} from '../utils/risk';
 
 function WeatherConditionIcon({ intensity }: { intensity: string }) {
   if (intensity === 'Heavy' || intensity === 'Moderate') {
@@ -57,10 +61,15 @@ export function HomePage() {
   const locations = locationsState.data ?? [];
   const alerts = alertsState.data ?? [];
   const overallStatus = deriveOverallRoadStatus(locations);
-  const statusToken = RISK_TOKENS[overallStatus.level];
+  const statusToken = getRiskTokens(overallStatus.level);
   const nextHours = weather?.hourly.slice(0, 4) ?? [];
 
-  const highRiskLocations = locations.filter((loc) => loc.predictedRisk === 'high');
+  const priorityLocations = locations.filter(
+    (loc) => loc.predictedRisk === 'high' || loc.predictedRisk === 'medium',
+  );
+  const displayedLocations =
+    priorityLocations.length > 0 ? priorityLocations : locations.slice(0, 3);
+
   const sortedAlerts = [...alerts].sort((a, b) => {
     const rank = { high: 0, medium: 1, low: 2 };
     return rank[a.riskLevel] - rank[b.riskLevel];
@@ -83,12 +92,15 @@ export function HomePage() {
                   id="home-weather-heading"
                   className="text-base font-bold text-slate-900 sm:text-lg dark:text-white"
                 >
-                  {weather.temperatureC}°C · {weather.currentCondition} in {weather.city}
+                  {weather.temperatureC !== null ? `${weather.temperatureC}°C · ` : ''}
+                  {weather.currentCondition} in {weather.city}
                 </h1>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   Current rain:{' '}
                   <span className="font-mono font-semibold text-slate-900 dark:text-slate-200">
-                    {weather.currentRainfallMmHr} mm/hr
+                    {weather.currentRainfallMmHr !== null
+                      ? `${weather.currentRainfallMmHr} mm/hr`
+                      : 'Unavailable'}
                   </span>{' '}
                   ({weather.currentIntensity})
                 </p>
@@ -116,15 +128,28 @@ export function HomePage() {
                 key={slot.timeLabel}
                 className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-1.5 text-xs dark:bg-slate-800/70"
               >
-                <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
-                  {slot.timeLabel}
-                </span>
+                <div>
+                  <span className="block font-mono font-medium text-slate-700 dark:text-slate-300">
+                    {slot.timeLabel}
+                  </span>
+                  {slot.precipitationProbability !== null &&
+                    slot.precipitationProbability !== undefined && (
+                      <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                        {slot.precipitationProbability}% chance
+                      </span>
+                    )}
+                </div>
                 <span className="font-mono font-semibold text-teal-800 dark:text-teal-300">
-                  {slot.rainfallMmHr} mm/h
+                  {slot.rainfallMmHr !== null ? `${slot.rainfallMmHr} mm/h` : 'N/A'}
                 </span>
               </div>
             ))}
           </div>
+          {weather.attribution && (
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+              {weather.attribution}
+            </p>
+          )}
         </section>
       )}
 
@@ -162,19 +187,23 @@ export function HomePage() {
           </Link>
         </div>
 
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{overallStatus.detail}</p>
+
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {/* High-risk monitored locations */}
+          {/* Monitored Locations Status */}
           <div className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              High-Risk Monitored Spots
+              {priorityLocations.length > 0
+                ? 'Elevated Risk Locations'
+                : 'Monitored Locations'}
             </h3>
-            {highRiskLocations.length === 0 ? (
+            {displayedLocations.length === 0 ? (
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                No high-risk monitored locations at the moment.
+                No monitored locations available.
               </p>
             ) : (
               <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-                {highRiskLocations.map((loc) => (
+                {displayedLocations.map((loc) => (
                   <li key={loc.id}>
                     <Link
                       to={`/locations/${loc.id}`}
@@ -185,7 +214,7 @@ export function HomePage() {
                           {loc.name}
                         </p>
                         <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-slate-400">
-                          {loc.recommendedAction}
+                          {loc.roadCondition}
                         </p>
                       </div>
                       <RiskBadge level={loc.predictedRisk} />
@@ -196,7 +225,7 @@ export function HomePage() {
             )}
           </div>
 
-          {/* Important waterlogging alerts */}
+          {/* Important Waterlogging Alerts */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -216,7 +245,11 @@ export function HomePage() {
                 {topAlerts.map((alert) => (
                   <li key={alert.id}>
                     <Link
-                      to={`/locations/${alert.locationId}`}
+                      to={
+                        alert.locationId !== 'custom-report'
+                          ? `/locations/${alert.locationId}`
+                          : '/alerts'
+                      }
                       className="flex items-start justify-between gap-3 p-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
                     >
                       <div className="min-w-0">

@@ -1,14 +1,14 @@
 import type { RiskLevel } from '../types/jalpath';
-import { RISK_TOKENS } from '../utils/risk';
+import { getRiskTokens } from '../utils/risk';
 
 interface RiskBadgeProps {
-  level: RiskLevel;
+  level: RiskLevel | null | undefined;
   prefix?: string;
   size?: 'sm' | 'md';
 }
 
 export function RiskBadge({ level, prefix, size = 'sm' }: RiskBadgeProps) {
-  const token = RISK_TOKENS[level];
+  const token = getRiskTokens(level);
   const padding = size === 'sm' ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-xs';
 
   return (

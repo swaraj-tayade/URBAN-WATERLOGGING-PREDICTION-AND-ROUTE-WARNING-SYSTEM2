@@ -63,6 +63,13 @@ export function LocationDetailsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <RiskBadge level={location.predictedRisk} prefix="Predicted risk" size="md" />
               <DataSourceNote source={source} />
+              <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {location.dataQuality === 'verified'
+                  ? 'Verified field data'
+                  : location.dataQuality === 'estimated'
+                    ? 'Estimated parameters'
+                    : 'Testing parameters'}
+              </span>
             </div>
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               {location.name}
@@ -97,6 +104,16 @@ export function LocationDetailsPage() {
               {location.roadCondition}
             </p>
 
+            {location.predictedDepthCm !== null && location.predictedDepthCm !== undefined && (
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                Estimated potential depth:{' '}
+                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  {location.predictedDepthCm.toFixed(1)} cm
+                </span>
+                {location.forecastPeriod ? ` (${location.forecastPeriod})` : ''}
+              </p>
+            )}
+
             <h2 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Recommended Commuter Action
             </h2>
@@ -113,7 +130,9 @@ export function LocationDetailsPage() {
               </h2>
             </div>
             <p className="mt-2 font-mono text-lg font-semibold text-slate-900 dark:text-white">
-              {location.upcomingRainMmHr} mm/hr expected
+              {location.upcomingRainMmHr !== null
+                ? `${location.upcomingRainMmHr.toFixed(1)} mm/hr expected`
+                : 'Rainfall forecast unavailable'}
             </p>
             <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
               {location.forecastSummary}

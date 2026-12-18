@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { jalpathService } from '../services/jalpathService';
 import { routingService } from '../services/routingService';
-import type { RouteOption, RoutePlanResult } from '../types/jalpath';
+import type { Coordinates, RouteOption, RoutePlanResult } from '../types/jalpath';
 import { formatRelativeOrClockTime } from '../utils/risk';
 import { DataSourceNote } from './DataSourceNote';
 import { LocationInput } from './LocationInput';
@@ -19,10 +19,30 @@ import { PuneMap, type MapRouteLayer } from './PuneMap';
 import { RiskBadge } from './RiskBadge';
 import { ErrorState, LoadingState } from './StateViews';
 
-const QUICK_TRIPS = [
-  { origin: 'Kothrud (Karve Statue)', destination: 'Pune Railway Station' },
-  { origin: 'Sinhagad Road (Rajaram Bridge)', destination: 'Deccan Gymkhana' },
-  { origin: 'Baner (Balewadi Phata)', destination: 'Swargate Bus Stand' },
+const QUICK_TRIPS: {
+  origin: string;
+  originCoords: Coordinates;
+  destination: string;
+  destinationCoords: Coordinates;
+}[] = [
+  {
+    origin: 'Kothrud (Karve Statue)',
+    originCoords: { lat: 18.5046, lng: 73.8165 },
+    destination: 'Pune Railway Station',
+    destinationCoords: { lat: 18.5289, lng: 73.8744 },
+  },
+  {
+    origin: 'Sinhagad Road (Rajaram Bridge)',
+    originCoords: { lat: 18.4906, lng: 73.8295 },
+    destination: 'Deccan Gymkhana',
+    destinationCoords: { lat: 18.5162, lng: 73.8412 },
+  },
+  {
+    origin: 'Baner (Balewadi Phata)',
+    originCoords: { lat: 18.559, lng: 73.7868 },
+    destination: 'Swargate Bus Stand',
+    destinationCoords: { lat: 18.5018, lng: 73.8636 },
+  },
 ];
 
 function getRiskWordLabel(risk: RouteOption['overallRisk']): string {
@@ -44,6 +64,8 @@ export function RouteFinder({
 }: RouteFinderProps) {
   const [origin, setOrigin] = useState(initialOrigin);
   const [destination, setDestination] = useState(initialDestination);
+  const [originCoords, setOriginCoords] = useState<Coordinates | null>(null);
+  const [destinationCoords, setDestinationCoords] = useState<Coordinates | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
@@ -57,7 +79,12 @@ export function RouteFinder({
 
   const monitoredLocations = useMemo(() => locationsState.data ?? [], [locationsState.data]);
 
-  const runRouteSearch = async (fromText: string, toText: string) => {
+  const runRouteSearch = async (
+    fromText: string,
+    toText: string,
+    fromCoords?: Coordinates | null,
+    toCoords?: Coordinates | null,
+  ) => {
     const trimmedFrom = fromText.trim();
     const trimmedTo = toText.trim();
 
@@ -77,7 +104,10 @@ export function RouteFinder({
     setIsPlanning(true);
 
     try {
-      const response = await routingService.planRoutes(trimmedFrom, trimmedTo);
+      const response = await routingService.planRoutes(trimmedFrom, trimmedTo, {
+        originCoords: fromCoords ?? originCoords,
+        destinationCoords: toCoords ?? destinationCoords,
+      });
       setRouteResult(response.data);
       setSelectedRouteId(
         response.data.recommendedRouteId || response.data.routes[0]?.id || '',
@@ -99,13 +129,17 @@ export function RouteFinder({
   const handleSwap = () => {
     setOrigin(destination);
     setDestination(origin);
+    setOriginCoords(destinationCoords);
+    setDestinationCoords(originCoords);
     setFormError(null);
   };
 
-  const handlePresetClick = (from: string, to: string) => {
-    setOrigin(from);
-    setDestination(to);
-    void runRouteSearch(from, to);
+  const handlePresetClick = (trip: (typeof QUICK_TRIPS)[number]) => {
+    setOrigin(trip.origin);
+    setDestination(trip.destination);
+    setOriginCoords(trip.originCoords);
+    setDestinationCoords(trip.destinationCoords);
+    void runRouteSearch(trip.origin, trip.destination, trip.originCoords, trip.destinationCoords);
   };
 
   const selectedRoute = useMemo(() => {
@@ -169,6 +203,7 @@ export function RouteFinder({
             label="Starting Point"
             value={origin}
             onChange={setOrigin}
+            onSelectCoordinates={setOriginCoords}
             placeholder="e.g. Kothrud, Baner, Sinhagad Road"
             allowCurrentLocation
             onCurrentLocationError={setLocationError}
@@ -190,6 +225,7 @@ export function RouteFinder({
             label="Destination"
             value={destination}
             onChange={setDestination}
+            onSelectCoordinates={setDestinationCoords}
             placeholder="e.g. Pune Railway Station, Swargate"
           />
         </div>
@@ -202,12 +238,12 @@ export function RouteFinder({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-slate-500 dark:text-slate-400">Sample trips:</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Quick Pune trips:</span>
             {QUICK_TRIPS.map((trip) => (
               <button
                 key={`${trip.origin}-${trip.destination}`}
                 type="button"
-                onClick={() => handlePresetClick(trip.origin, trip.destination)}
+                onClick={() => handlePresetClick(trip)}
                 className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 {trip.origin.split(' ')[0]} → {trip.destination.split(' ')[0]}
@@ -244,10 +280,14 @@ export function RouteFinder({
       {/* Multi-Route Comparison + Interactive Map */}
       {routeResult && !isPlanning && (
         <div className="mt-6 space-y-4 border-t border-slate-200 pt-5 dark:border-slate-800">
-          {routeResult.source === 'sample' && (
-            <div className="rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
-              Demonstration route data — live routing API is not connected. Travel times and paths
-              are sample estimates.
+          {(routeResult.coverageNotice || routeResult.providerNote) && (
+            <div className="space-y-1 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+              {routeResult.coverageNotice && <p>{routeResult.coverageNotice}</p>}
+              {routeResult.providerNote && (
+                <p className="font-medium text-slate-700 dark:text-slate-200">
+                  {routeResult.providerNote}
+                </p>
+              )}
             </div>
           )}
 
@@ -300,8 +340,8 @@ export function RouteFinder({
                             route.highRiskCount === 1 ? 'location' : 'locations'
                           }.`
                         : route.monitoredRiskCount > 0
-                          ? `Avoids monitored high-risk locations (${route.monitoredRiskCount} lower/medium spot monitored).`
-                          : 'Avoids monitored high-risk locations.'}
+                          ? `Avoids monitored high-risk locations (${route.monitoredRiskCount} monitored spot near route).`
+                          : 'Avoids all currently monitored high-risk locations.'}
                     </p>
 
                     <p className="mt-1.5 text-xs text-slate-700 dark:text-slate-300">
@@ -328,7 +368,7 @@ export function RouteFinder({
                         <div className="mt-3 space-y-2 border-t border-slate-200/80 pt-3 text-xs dark:border-slate-800">
                           <p className="text-slate-700 dark:text-slate-300">
                             <span className="font-semibold text-slate-900 dark:text-slate-100">
-                              Route overview:{' '}
+                              Corridor:{' '}
                             </span>
                             {route.viaSummary}
                           </p>

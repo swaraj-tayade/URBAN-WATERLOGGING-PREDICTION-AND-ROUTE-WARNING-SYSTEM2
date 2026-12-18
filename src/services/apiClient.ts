@@ -1,29 +1,56 @@
 /**
- * Centralised HTTP client for the future Python FastAPI backend.
- * Keeps transport, timeouts, and error formatting out of UI components.
+ * Centralised HTTP client for the JalPath FastAPI backend.
+ * Parses FastAPI error structures cleanly without hiding failures.
  */
 
 export class ApiError extends Error {
   status?: number;
+  code?: string;
   isNetworkError: boolean;
 
-  constructor(message: string, options?: { status?: number; isNetworkError?: boolean }) {
+  constructor(
+    message: string,
+    options?: { status?: number; code?: string; isNetworkError?: boolean },
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = options?.status;
+    this.code = options?.code;
     this.isNetworkError = options?.isNetworkError ?? false;
   }
 }
 
-const DEFAULT_TIMEOUT_MS = 8000;
+const DEFAULT_TIMEOUT_MS = 12000;
 
 export const API_CONFIG = {
-  baseUrl: (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '',
-  useMockData: (import.meta.env.VITE_USE_MOCK_DATA as string | undefined) !== 'false',
+  baseUrl:
+    (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ??
+    'http://localhost:8000',
+  useMockData: (import.meta.env.VITE_USE_MOCK_DATA as string | undefined) === 'true',
 };
 
 export function hasConfiguredLiveBackend(): boolean {
   return Boolean(API_CONFIG.baseUrl) && !API_CONFIG.useMockData;
+}
+
+async function extractErrorPayload(response: Response): Promise<{ message: string; code?: string }> {
+  try {
+    const body = (await response.json()) as {
+      detail?: string | { message?: string; code?: string };
+    };
+    if (typeof body.detail === 'string') {
+      return { message: body.detail };
+    }
+    if (body.detail && typeof body.detail === 'object') {
+      return {
+        message: body.detail.message || `Request failed with status ${response.status}`,
+        code: body.detail.code,
+      };
+    }
+  } catch {
+    // Non-JSON error body
+  }
+  return { message: `Request failed with status ${response.status}` };
 }
 
 export async function apiRequest<T>(
@@ -31,11 +58,14 @@ export async function apiRequest<T>(
   init?: RequestInit & { timeoutMs?: number },
 ): Promise<T> {
   if (!API_CONFIG.baseUrl) {
-    throw new ApiError('Live backend is not configured.', { isNetworkError: false });
+    throw new ApiError('Backend API URL is not configured.', { isNetworkError: false });
   }
 
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), init?.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const timeout = window.setTimeout(
+    () => controller.abort(),
+    init?.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  );
 
   try {
     const response = await fetch(`${API_CONFIG.baseUrl}${path}`, {
@@ -48,8 +78,10 @@ export async function apiRequest<T>(
     });
 
     if (!response.ok) {
-      throw new ApiError(`Request failed with status ${response.status}`, {
+      const parsed = await extractErrorPayload(response);
+      throw new ApiError(parsed.message, {
         status: response.status,
+        code: parsed.code,
         isNetworkError: false,
       });
     }
@@ -60,9 +92,12 @@ export async function apiRequest<T>(
       throw error;
     }
     if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new ApiError('The server took too long to respond.', { isNetworkError: true });
+      throw new ApiError('The backend server took too long to respond.', { isNetworkError: true });
     }
-    throw new ApiError('Unable to reach the JalPath service.', { isNetworkError: true });
+    throw new ApiError(
+      'Unable to reach the JalPath backend server. Ensure FastAPI is running.',
+      { isNetworkError: true },
+    );
   } finally {
     window.clearTimeout(timeout);
   }

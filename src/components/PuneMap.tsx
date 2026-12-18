@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import type { MonitoredLocation, RiskLevel } from '../types/jalpath';
 import { PUNE_CENTER } from '../services/mockData';
-import { RISK_TOKENS } from '../utils/risk';
+import { getRiskTokens } from '../utils/risk';
 
 export interface MapRouteLayer {
   id: string;
@@ -97,7 +97,6 @@ export function PuneMap({
   onSelectLocationRef.current = onSelectLocation;
   onSelectRouteRef.current = onSelectRoute;
 
-  // Initialize Leaflet map once
   useEffect(() => {
     const container = containerRef.current;
     if (!container || mapRef.current) return;
@@ -132,14 +131,12 @@ export function PuneMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Update center/zoom when explicitly changed for detail maps
   useEffect(() => {
     const map = mapRef.current;
     if (!map || fitToBounds) return;
     map.setView(center, zoom);
   }, [center, zoom, fitToBounds]);
 
-  // Render markers and routes
   useEffect(() => {
     const map = mapRef.current;
     const group = layerGroupRef.current;
@@ -148,7 +145,6 @@ export function PuneMap({
     group.clearLayers();
     const boundsPoints: L.LatLngExpression[] = [];
 
-    // Draw unselected routes first so the selected route renders cleanly on top
     const orderedRoutes = [...routes].sort((a, b) => Number(a.isSelected) - Number(b.isSelected));
 
     orderedRoutes.forEach((route) => {
@@ -169,7 +165,6 @@ export function PuneMap({
       route.path.forEach((pt) => boundsPoints.push(pt));
     });
 
-    // Endpoint markers for routes
     if (originMarker) {
       L.marker(originMarker.coords, {
         icon: createEndpointIcon('A', '#0f766e'),
@@ -188,9 +183,8 @@ export function PuneMap({
       boundsPoints.push(destinationMarker.coords);
     }
 
-    // Monitored waterlogging locations
     locations.forEach((loc) => {
-      const token = RISK_TOKENS[loc.predictedRisk];
+      const token = getRiskTokens(loc.predictedRisk);
       const isSelected = loc.id === selectedLocationId;
       const latLng: [number, number] = [loc.coordinates.lat, loc.coordinates.lng];
 

@@ -72,7 +72,7 @@ export function RiskMapPage() {
             <DataSourceNote source={source} />
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Select a marker to view predicted waterlogging risk and road advice.
+            Select a monitored marker to inspect predicted waterlogging status.
           </p>
         </div>
 
@@ -162,15 +162,31 @@ export function RiskMapPage() {
                 </button>
               </div>
 
+              {(activePanelLocation.predictedDepthCm !== null &&
+                activePanelLocation.predictedDepthCm !== undefined) ||
+              activePanelLocation.forecastPeriod ? (
+                <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
+                  {activePanelLocation.predictedDepthCm !== null &&
+                    activePanelLocation.predictedDepthCm !== undefined && (
+                      <span>
+                        Est. depth:{' '}
+                        <strong className="font-mono text-slate-900 dark:text-slate-200">
+                          {activePanelLocation.predictedDepthCm.toFixed(1)} cm
+                        </strong>
+                      </span>
+                    )}
+                  {activePanelLocation.forecastPeriod && (
+                    <span>Window: {activePanelLocation.forecastPeriod}</span>
+                  )}
+                </div>
+              ) : null}
+
               <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
                 {activePanelLocation.roadCondition}
               </p>
 
-              <p className="mt-2.5 text-sm font-medium text-slate-800 dark:text-slate-200">
-                Advice:{' '}
-                <span className="font-normal text-slate-700 dark:text-slate-300">
-                  {activePanelLocation.recommendedAction}
-                </span>
+              <p className="mt-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                {activePanelLocation.recommendedAction}
               </p>
 
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">

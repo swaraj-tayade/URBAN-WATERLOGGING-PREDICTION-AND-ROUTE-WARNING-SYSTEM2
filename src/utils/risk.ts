@@ -44,10 +44,26 @@ export const RISK_TOKENS: Record<RiskLevel, RiskVisualTokens> = {
   },
 };
 
+export const UNAVAILABLE_RISK_TOKENS: RiskVisualTokens = {
+  label: 'Unavailable',
+  shortLabel: 'Unavailable',
+  textClass: 'text-slate-700 dark:text-slate-300',
+  bgClass: 'bg-slate-100 dark:bg-slate-800',
+  borderClass: 'border-slate-300 dark:border-slate-700',
+  dotClass: 'bg-slate-500 dark:bg-slate-400',
+  markerHex: '#64748b',
+  markerBorderHex: '#334155',
+};
+
+export function getRiskTokens(level: RiskLevel | null | undefined): RiskVisualTokens {
+  if (!level) return UNAVAILABLE_RISK_TOKENS;
+  return RISK_TOKENS[level];
+}
+
 export interface OverallRoadStatus {
   headline: string;
   detail: string;
-  level: RiskLevel;
+  level: RiskLevel | null;
 }
 
 export function deriveOverallRoadStatus(locations: MonitoredLocation[]): OverallRoadStatus {
@@ -55,12 +71,21 @@ export function deriveOverallRoadStatus(locations: MonitoredLocation[]): Overall
     return {
       headline: 'No monitored road data',
       detail: 'Monitored Pune road predictions are currently unavailable.',
-      level: 'low',
+      level: null,
     };
   }
 
-  const highCount = locations.filter((loc) => loc.predictedRisk === 'high').length;
-  const mediumCount = locations.filter((loc) => loc.predictedRisk === 'medium').length;
+  const available = locations.filter((loc) => loc.predictedRisk !== null);
+  if (available.length === 0) {
+    return {
+      headline: 'Predictions temporarily unavailable',
+      detail: `Weather or measurement data is missing for the ${locations.length} monitored Pune locations.`,
+      level: null,
+    };
+  }
+
+  const highCount = available.filter((loc) => loc.predictedRisk === 'high').length;
+  const mediumCount = available.filter((loc) => loc.predictedRisk === 'medium').length;
 
   if (highCount > 0) {
     return {
@@ -80,7 +105,7 @@ export function deriveOverallRoadStatus(locations: MonitoredLocation[]): Overall
 
   return {
     headline: 'Roads mostly clear',
-    detail: `All ${locations.length} monitored Pune locations currently show low predicted waterlogging risk.`,
+    detail: `All ${available.length} evaluated Pune locations currently show low predicted waterlogging risk.`,
     level: 'low',
   };
 }

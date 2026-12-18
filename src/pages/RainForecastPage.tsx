@@ -37,9 +37,11 @@ export function RainForecastPage() {
     );
   }
 
-  const maxMm = Math.max(25, ...forecast.hourly.map((h) => h.rainfallMmHr));
+  const rainValues = forecast.hourly.map((h) => h.rainfallMmHr ?? 0);
+  const maxMm = Math.max(20, ...rainValues);
   const activeHour = forecast.hourly[selectedHourIndex] ?? forecast.hourly[0];
-  const isRiskPeriod = (rainfallMmHr: number) => rainfallMmHr >= 12;
+  const isRiskPeriod = (rainfallMmHr: number | null) =>
+    rainfallMmHr !== null && rainfallMmHr >= 8;
 
   return (
     <div className="space-y-6">
@@ -64,7 +66,7 @@ export function RainForecastPage() {
         </Link>
       </div>
 
-      {/* Warning Banner for periods raising waterlogging risk */}
+      {/* Warning Banner */}
       {forecast.increasesWaterloggingRisk && (
         <div
           className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:flex-row sm:items-center sm:justify-between dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-100"
@@ -74,7 +76,7 @@ export function RainForecastPage() {
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" />
             <div>
               <p className="text-sm font-semibold">
-                Rainfall may raise waterlogging risk over the next 3 hours
+                Forecast rainfall may raise waterlogging risk
               </p>
               <p className="mt-0.5 text-sm text-amber-900 dark:text-amber-200">
                 {forecast.commuterAdvisory}
@@ -98,7 +100,7 @@ export function RainForecastPage() {
             Current Weather
           </p>
           <p className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            {forecast.temperatureC}°C
+            {forecast.temperatureC !== null ? `${forecast.temperatureC}°C` : 'N/A'}
           </p>
           <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
             {forecast.currentCondition}
@@ -110,7 +112,9 @@ export function RainForecastPage() {
             Current Rainfall
           </p>
           <p className="mt-1.5 font-mono text-2xl font-semibold text-slate-900 dark:text-white">
-            {forecast.currentRainfallMmHr} mm/hr
+            {forecast.currentRainfallMmHr !== null
+              ? `${forecast.currentRainfallMmHr} mm/hr`
+              : 'Unavailable'}
           </p>
           <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
             {forecast.currentIntensity} intensity
@@ -122,7 +126,9 @@ export function RainForecastPage() {
             Next 3 Hours
           </p>
           <p className="mt-1.5 font-mono text-2xl font-semibold text-teal-700 dark:text-teal-400">
-            {forecast.nextThreeHoursTotalMm} mm
+            {forecast.nextThreeHoursTotalMm !== null
+              ? `${forecast.nextThreeHoursTotalMm} mm`
+              : 'Unavailable'}
           </p>
           <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
             Expected rainfall total
@@ -134,7 +140,9 @@ export function RainForecastPage() {
             Next 6 Hours
           </p>
           <p className="mt-1.5 font-mono text-2xl font-semibold text-slate-900 dark:text-white">
-            {forecast.nextSixHoursTotalMm} mm
+            {forecast.nextSixHoursTotalMm !== null
+              ? `${forecast.nextSixHoursTotalMm} mm`
+              : 'Unavailable'}
           </p>
           <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
             Expected rainfall total
@@ -159,7 +167,7 @@ export function RainForecastPage() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-xs bg-teal-600" />
-              Light / easing rain
+              Light / dry period
             </span>
           </div>
         </div>
@@ -170,15 +178,23 @@ export function RainForecastPage() {
             <span className="font-mono font-semibold text-slate-900 dark:text-white">
               {activeHour.timeLabel}
             </span>{' '}
-            — {activeHour.rainfallMmHr} mm/hr ({activeHour.intensity} · {activeHour.condition})
+            —{' '}
+            {activeHour.rainfallMmHr !== null ? `${activeHour.rainfallMmHr} mm/hr` : 'N/A'} (
+            {activeHour.intensity} · {activeHour.condition}
+            {activeHour.precipitationProbability !== null &&
+            activeHour.precipitationProbability !== undefined
+              ? ` · ${activeHour.precipitationProbability}% probability`
+              : ''}
+            )
           </p>
         )}
 
         <div className="mt-4 overflow-x-auto pb-2">
-          <div className="min-w-[520px]">
+          <div className="min-w-[540px]">
             <div className="flex h-52 items-end gap-2 border-b border-slate-200 pb-2 pt-6 dark:border-slate-800">
               {forecast.hourly.map((hour, index) => {
-                const heightPct = Math.max(4, Math.round((hour.rainfallMmHr / maxMm) * 100));
+                const rainVal = hour.rainfallMmHr ?? 0;
+                const heightPct = Math.max(4, Math.round((rainVal / maxMm) * 100));
                 const isSelected = index === selectedHourIndex;
                 const highRiskPeriod = isRiskPeriod(hour.rainfallMmHr);
 
@@ -196,10 +212,10 @@ export function RainForecastPage() {
                     type="button"
                     onClick={() => setSelectedHourIndex(index)}
                     className="group flex h-full flex-1 flex-col items-center justify-end focus:outline-none"
-                    aria-label={`${hour.timeLabel}: ${hour.rainfallMmHr} mm per hour, ${hour.intensity}`}
+                    aria-label={`${hour.timeLabel}: ${rainVal} mm per hour, ${hour.intensity}`}
                   >
                     <span className="mb-1.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                      {hour.rainfallMmHr}
+                      {hour.rainfallMmHr !== null ? hour.rainfallMmHr : '—'}
                     </span>
                     <div
                       style={{ height: `${heightPct}%` }}
@@ -233,6 +249,7 @@ export function RainForecastPage() {
               <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 <th className="py-2 pr-4 font-semibold">Time</th>
                 <th className="py-2 pr-4 font-semibold">Rainfall</th>
+                <th className="py-2 pr-4 font-semibold">Chance</th>
                 <th className="py-2 pr-4 font-semibold">Intensity</th>
                 <th className="py-2 font-semibold">Road Risk Impact</th>
               </tr>
@@ -249,7 +266,13 @@ export function RainForecastPage() {
                       </span>
                     </td>
                     <td className="py-2.5 pr-4 font-mono font-medium text-slate-900 dark:text-slate-100">
-                      {hour.rainfallMmHr} mm/hr
+                      {hour.rainfallMmHr !== null ? `${hour.rainfallMmHr} mm/hr` : 'N/A'}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-xs">
+                      {hour.precipitationProbability !== null &&
+                      hour.precipitationProbability !== undefined
+                        ? `${hour.precipitationProbability}%`
+                        : '—'}
                     </td>
                     <td className="py-2.5 pr-4">{hour.intensity}</td>
                     <td className="py-2.5">
@@ -267,6 +290,12 @@ export function RainForecastPage() {
             </tbody>
           </table>
         </div>
+
+        {forecast.attribution && (
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+            {forecast.attribution}
+          </p>
+        )}
       </section>
     </div>
   );
