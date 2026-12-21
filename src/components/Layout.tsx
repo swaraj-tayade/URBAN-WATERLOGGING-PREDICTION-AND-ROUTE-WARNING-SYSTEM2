@@ -4,6 +4,7 @@ import {
   Bell,
   CloudRain,
   Droplets,
+  FlaskConical,
   Home,
   Map as MapIcon,
   MapPin,
@@ -33,6 +34,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/route', label: 'Plan Route', icon: Navigation },
   { to: '/forecast', label: 'Rain Forecast', icon: CloudRain },
   { to: '/alerts', label: 'Alerts', icon: AlertTriangle },
+  { to: '/demo', label: 'Demo Mode', icon: FlaskConical },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -44,7 +46,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const location = useLocation();
-  const { resolvedTheme, toggleTheme, preferredArea } = useAppPreferences();
+  const { resolvedTheme, toggleTheme, preferredArea, operationMode } = useAppPreferences();
 
   useEffect(() => {
     let cancelled = false;
@@ -230,6 +232,15 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+
+      {operationMode === 'demo' && (
+        <div
+          role="status"
+          className="border-b border-amber-300 bg-amber-100 px-4 py-2 text-center text-xs font-bold tracking-wide text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+        >
+          DEMONSTRATION DATA — NOT LIVE CONDITIONS
+        </div>
+      )}
 
       {/* Slide-out Navigation Overlay */}
       <div

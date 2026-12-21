@@ -6,7 +6,7 @@ import type {
   RoutePlanResult,
   ServiceResult,
 } from '../types/jalpath';
-import { apiRequest, hasConfiguredLiveBackend } from './apiClient';
+import { apiRequest, hasConfiguredLiveBackend, isDemonstrationMode } from './apiClient';
 import {
   buildSampleRoutePlan,
   PUNE_LANDMARKS,
@@ -139,6 +139,15 @@ export const routingService = {
         this.resolvePlaceToCoordinates(destination, options?.destinationCoords),
       ]);
 
+      if (isDemonstrationMode()) {
+        return this.planDemoRoutes(
+          resolvedOrigin.label,
+          resolvedDest.label,
+          resolvedOrigin.coordinates,
+          resolvedDest.coordinates,
+        );
+      }
+
       const raw = await apiRequest<BackendRouteAnalyzeResponse>('/api/routes/analyze', {
         method: 'POST',
         body: JSON.stringify({
@@ -187,6 +196,73 @@ export const routingService = {
       data: samplePlan,
       source: 'sample',
       fetchedAt: samplePlan.generatedAt,
+    };
+  },
+
+  async planDemoRoutes(
+    origin: string,
+    destination: string,
+    originCoords: Coordinates,
+    destinationCoords: Coordinates,
+  ): Promise<ServiceResult<RoutePlanResult>> {
+    let demoSettings: Record<string, unknown> = {};
+    try {
+      demoSettings = JSON.parse(localStorage.getItem('jalpath-demo-settings') || '{}');
+    } catch {
+      demoSettings = {};
+    }
+
+    const raw = await apiRequest<BackendRouteAnalyzeResponse>('/api/demo/routes/analyze', {
+      method: 'POST',
+      body: JSON.stringify({
+        origin: originCoords,
+        destination: destinationCoords,
+        origin_label: origin,
+        destination_label: destination,
+        request_alternatives: true,
+        scenario_id:
+          typeof demoSettings.scenarioId === 'string'
+            ? demoSettings.scenarioId
+            : 'normal',
+        rainfall_intensity_mm_hr: demoSettings.rainfallIntensityMmHr,
+        duration_minutes: demoSettings.durationMinutes,
+        drainage_scale: demoSettings.drainageScale,
+        terrain_slope_deg: demoSettings.terrainSlopeDeg,
+        elevation_m: demoSettings.elevationM,
+        catchment_scale: demoSettings.catchmentScale,
+        low_point_scale: demoSettings.lowPointScale,
+      }),
+    });
+
+    const mappedRoutes: RouteOption[] = raw.routes.map((r) => ({
+      id: r.id,
+      title: r.title,
+      isRecommended: r.is_recommended,
+      viaSummary: r.via_summary,
+      estimatedMinutes: r.estimated_minutes,
+      distanceKm: r.distance_km,
+      overallRisk: r.overall_risk,
+      highRiskCount: r.high_risk_count,
+      monitoredRiskCount: r.monitored_locations_near_route,
+      recommendationReason: r.recommendation_reason,
+      warningMessage: r.warning_message ?? undefined,
+      monitoredLocationIds: r.encountered_location_ids,
+      pathCoordinates: r.path_coordinates,
+    }));
+
+    return {
+      data: {
+        originLabel: raw.origin_label,
+        destinationLabel: raw.destination_label,
+        routes: mappedRoutes,
+        recommendedRouteId: raw.recommended_route_id,
+        coverageNotice: raw.coverage_notice,
+        providerNote: raw.provider_note,
+        generatedAt: raw.generated_at,
+        source: 'sample',
+      },
+      source: 'sample',
+      fetchedAt: raw.generated_at,
     };
   },
 

@@ -193,6 +193,54 @@ class RouteAnalyzeResponse(BaseModel):
     generated_at: str
 
 
+class DemoScenario(BaseModel):
+    id: str
+    label: str
+    rainfall_intensity_mm_hr: float = Field(..., ge=0, le=300)
+    duration_minutes: int = Field(..., ge=10, le=360)
+    drainage_scale: float = Field(..., gt=0, le=3)
+    terrain_slope_deg: float = Field(..., ge=0, le=45)
+    elevation_m: Optional[float] = Field(default=None, ge=-500, le=5000)
+    catchment_scale: float = Field(..., gt=0, le=3)
+    low_point_scale: float = Field(..., gt=0, le=3)
+
+
+class DemoPredictionRequest(BaseModel):
+    scenario_id: str = "normal"
+    location_id: Optional[str] = None
+    rainfall_intensity_mm_hr: Optional[float] = Field(default=None, ge=0, le=300)
+    duration_minutes: Optional[int] = Field(default=None, ge=10, le=360)
+    drainage_scale: Optional[float] = Field(default=None, gt=0, le=3)
+    terrain_slope_deg: Optional[float] = Field(default=None, ge=0, le=45)
+    elevation_m: Optional[float] = Field(default=None, ge=-500, le=5000)
+    catchment_scale: Optional[float] = Field(default=None, gt=0, le=3)
+    low_point_scale: Optional[float] = Field(default=None, gt=0, le=3)
+
+
+class DemoPredictionBatch(BaseModel):
+    mode: Literal["demonstration"] = "demonstration"
+    banner: str = "DEMONSTRATION DATA - NOT LIVE CONDITIONS"
+    scenario_id: str
+    scenario_label: str
+    rainfall_intensity_mm_hr: float
+    duration_minutes: int
+    drainage_scale: float
+    terrain_slope_deg: float
+    elevation_m: Optional[float]
+    catchment_scale: float
+    low_point_scale: float
+    locations: list[LocationWithPrediction]
+    technical_note: str
+
+
+class DemoRouteAnalyzeRequest(DemoPredictionRequest):
+    origin: Coordinates
+    destination: Coordinates
+    origin_label: Optional[str] = None
+    destination_label: Optional[str] = None
+    request_alternatives: bool = True
+
+
 class AlertItem(BaseModel):
     id: str
     location_id: str

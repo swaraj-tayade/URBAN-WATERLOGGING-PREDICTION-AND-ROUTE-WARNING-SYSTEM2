@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { FlaskConical, Monitor, Moon, Sun } from 'lucide-react';
 import { DataSourceNote } from '../components/DataSourceNote';
 import { useAppPreferences, type ThemeMode } from '../context/AppPreferencesContext';
 import { hasConfiguredLiveBackend } from '../services/apiClient';
@@ -36,8 +36,16 @@ const AREA_OPTIONS = [
 ];
 
 export function SettingsPage() {
-  const { themeMode, setThemeMode, preferredArea, setPreferredArea } = useAppPreferences();
+  const {
+    themeMode,
+    setThemeMode,
+    preferredArea,
+    setPreferredArea,
+    operationMode,
+    setOperationMode,
+  } = useAppPreferences();
   const isLive = hasConfiguredLiveBackend();
+  const isDemo = operationMode === 'demo';
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -138,6 +146,62 @@ export function SettingsPage() {
         </div>
       </section>
 
+      {/* Operation Mode */}
+      <section
+        aria-labelledby="operation-mode-heading"
+        className="rounded-lg border border-slate-200 bg-white p-5 transition-colors dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div className="flex items-center gap-2">
+          <FlaskConical className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+          <h2
+            id="operation-mode-heading"
+            className="text-base font-semibold text-slate-900 dark:text-white"
+          >
+            Operation Mode
+          </h2>
+        </div>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Switch between live services and synthetic presentation scenarios.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Operation mode">
+          {([
+            {
+              value: 'live',
+              label: 'Live Mode',
+              description: 'Open-Meteo weather, live routing and monitored-location predictions.',
+            },
+            {
+              value: 'demo',
+              label: 'Demo Mode',
+              description: 'Synthetic scenarios using the same waterlogging prediction engine.',
+            },
+          ] as const).map((option) => {
+            const active = operationMode === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setOperationMode(option.value)}
+                className={`rounded-lg border p-4 text-left ${
+                  active
+                    ? 'border-2 border-teal-700 bg-teal-50/40 dark:border-teal-500 dark:bg-teal-950/30'
+                    : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/70'
+                }`}
+              >
+                <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                  {option.label}
+                </span>
+                <span className="mt-1 block text-xs text-slate-600 dark:text-slate-400">
+                  {option.description}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Service Status */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 transition-colors dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -147,9 +211,11 @@ export function SettingsPage() {
           <DataSourceNote source={isLive ? 'live' : 'sample'} />
         </div>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          {isLive
-            ? 'Connected to the live JalPath road prediction and routing service.'
-            : 'Using Pune demonstration data for weather, road risk, alerts, and routes until live services are connected.'}
+          {isDemo
+            ? 'Demonstration Mode is active. Synthetic inputs are separate from live weather and observed reports.'
+            : isLive
+              ? 'Connected to the live JalPath road prediction and routing service.'
+              : 'Using offline sample data until live services are connected.'}
         </p>
       </section>
     </div>

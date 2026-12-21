@@ -140,3 +140,55 @@ export interface ServiceResult<T> {
   source: DataSource;
   fetchedAt: string;
 }
+
+export interface DemoScenario {
+  id: string;
+  label: string;
+  rainfall_intensity_mm_hr: number;
+  duration_minutes: number;
+  drainage_scale: number;
+  terrain_slope_deg: number;
+  elevation_m: number | null;
+  catchment_scale: number;
+  low_point_scale: number;
+}
+
+export interface DemoPredictionBatch {
+  mode: 'demonstration';
+  banner: string;
+  scenario_id: string;
+  scenario_label: string;
+  rainfall_intensity_mm_hr: number;
+  duration_minutes: number;
+  drainage_scale: number;
+  terrain_slope_deg: number;
+  elevation_m: number | null;
+  catchment_scale: number;
+  low_point_scale: number;
+  locations: DemoLocationWithPrediction[];
+  technical_note: string;
+}
+
+export interface DemoLocationWithPrediction {
+  location: {
+    id: string;
+    name: string;
+    area: string;
+    road_segment: string;
+    coordinates: Coordinates;
+    data_quality: DataQuality;
+    verification_status: string;
+  };
+  prediction: {
+    status: PredictionStatus;
+    risk_level: RiskLevel | null;
+    predicted_depth_cm: number | null;
+    forecast_period: string;
+    rainfall_input_mm_hr: number | null;
+    precipitation_probability: number | null;
+    road_condition: string;
+    recommended_action: string;
+    unavailable_reason: string | null;
+    last_updated: string;
+  };
+}

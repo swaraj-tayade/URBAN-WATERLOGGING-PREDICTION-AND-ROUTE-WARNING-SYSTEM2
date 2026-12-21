@@ -144,6 +144,82 @@ function createMockFetch() {
       );
     }
 
+    if (url.includes('/api/demo/scenarios')) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: 'normal',
+            label: 'Normal rainfall and adequate drainage',
+            rainfall_intensity_mm_hr: 5,
+            duration_minutes: 30,
+            drainage_scale: 1.25,
+            terrain_slope_deg: 1,
+            elevation_m: null,
+            catchment_scale: 1,
+            low_point_scale: 1,
+          },
+          {
+            id: 'heavy-reduced-drainage',
+            label: 'Heavy rainfall with reduced drainage capacity',
+            rainfall_intensity_mm_hr: 35,
+            duration_minutes: 60,
+            drainage_scale: 0.55,
+            terrain_slope_deg: 0.5,
+            elevation_m: null,
+            catchment_scale: 1,
+            low_point_scale: 1,
+          },
+        ]),
+        { status: 200 },
+      );
+    }
+
+    if (url.includes('/api/demo/predictions')) {
+      const locationId = 'shivajinagar-underpass';
+      return new Response(
+        JSON.stringify({
+          mode: 'demonstration',
+          banner: 'DEMONSTRATION DATA - NOT LIVE CONDITIONS',
+          scenario_id: 'normal',
+          scenario_label: 'Normal rainfall and adequate drainage',
+          rainfall_intensity_mm_hr: 5,
+          duration_minutes: 30,
+          drainage_scale: 1.25,
+          terrain_slope_deg: 1,
+          elevation_m: null,
+          catchment_scale: 1,
+          low_point_scale: 1,
+          locations: [
+            {
+              location: {
+                id: locationId,
+                name: 'Shivajinagar Underpass',
+                area: 'Shivajinagar',
+                road_segment: 'Underpass lane',
+                coordinates: { lat: 18.5306, lng: 73.8482 },
+                data_quality: 'demonstration',
+                verification_status: 'synthetic_demo',
+              },
+              prediction: {
+                status: 'available',
+                risk_level: 'low',
+                predicted_depth_cm: 1.2,
+                forecast_period: 'Synthetic 30 minute demonstration',
+                rainfall_input_mm_hr: 5,
+                precipitation_probability: 100,
+                road_condition: 'Synthetic low-risk demonstration result.',
+                recommended_action: 'Demonstration only.',
+                unavailable_reason: null,
+                last_updated: '2026-12-18T18:00:00+00:00',
+              },
+            },
+          ],
+          technical_note: 'Existing Rational Method and drainage calculations.',
+        }),
+        { status: 200 },
+      );
+    }
+
     if (url.includes('/api/geocoding/search')) {
       return new Response(
         JSON.stringify([
@@ -326,5 +402,21 @@ describe('JalPath Frontend Integration & UX', () => {
     const highFilter = screen.getByRole('button', { name: /High risk \(1\)/i });
     fireEvent.click(highFilter);
     expect(highFilter).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('opens Demo Mode and keeps the visible demonstration label', async () => {
+    window.history.pushState({}, '', '/demo');
+    render(<App />);
+
+    await waitFor(() => {
+      expect(
+        screen.getAllByText(/DEMONSTRATION DATA — NOT LIVE CONDITIONS/i).length,
+      ).toBeGreaterThan(0);
+    });
+    expect(screen.getByRole('heading', { name: /Demonstration Mode/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Predefined scenario/i })).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Normal rainfall and adequate drainage/i).length,
+    ).toBeGreaterThan(0);
   });
 });

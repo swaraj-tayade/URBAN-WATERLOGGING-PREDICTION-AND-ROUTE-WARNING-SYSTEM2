@@ -1,0 +1,60 @@
+{
+  "description": "Clearly labelled synthetic demonstration inputs. These values are not measured Pune observations.",
+  "scenarios": [
+    {
+      "id": "normal",
+      "label": "Normal rainfall and adequate drainage",
+      "rainfall_intensity_mm_hr": 5.0,
+      "duration_minutes": 30,
+      "drainage_scale": 1.25,
+      "terrain_slope_deg": 1.0,
+      "elevation_m": null,
+      "catchment_scale": 1.0,
+      "low_point_scale": 1.0
+    },
+    {
+      "id": "moderate",
+      "label": "Moderate rainfall",
+      "rainfall_intensity_mm_hr": 15.0,
+      "duration_minutes": 45,
+      "drainage_scale": 1.0,
+      "terrain_slope_deg": 0.8,
+      "elevation_m": null,
+      "catchment_scale": 1.0,
+      "low_point_scale": 1.0
+    },
+    {
+      "id": "heavy",
+      "label": "Heavy rainfall",
+      "rainfall_intensity_mm_hr": 35.0,
+      "duration_minutes": 60,
+      "drainage_scale": 1.0,
+      "terrain_slope_deg": 0.7,
+      "elevation_m": null,
+      "catchment_scale": 1.0,
+      "low_point_scale": 1.0
+    },
+    {
+      "id": "heavy-reduced-drainage",
+      "label": "Heavy rainfall with reduced drainage capacity",
+      "rainfall_intensity_mm_hr": 35.0,
+      "duration_minutes": 60,
+      "drainage_scale": 0.55,
+      "terrain_slope_deg": 0.5,
+      "elevation_m": null,
+      "catchment_scale": 1.0,
+      "low_point_scale": 1.0
+    },
+    {
+      "id": "heavy-poor-drainage",
+      "label": "Heavy rainfall with poor drainage and unfavourable terrain",
+      "rainfall_intensity_mm_hr": 50.0,
+      "duration_minutes": 90,
+      "drainage_scale": 0.35,
+      "terrain_slope_deg": 0.2,
+      "elevation_m": null,
+      "catchment_scale": 1.25,
+      "low_point_scale": 0.75
+    }
+  ]
+}

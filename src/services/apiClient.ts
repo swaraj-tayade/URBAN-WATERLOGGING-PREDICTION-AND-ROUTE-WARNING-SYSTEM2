@@ -33,6 +33,14 @@ export function hasConfiguredLiveBackend(): boolean {
   return Boolean(API_CONFIG.baseUrl) && !API_CONFIG.useMockData;
 }
 
+export function isDemonstrationMode(): boolean {
+  try {
+    return localStorage.getItem('jalpath-operation-mode') === 'demo';
+  } catch {
+    return false;
+  }
+}
+
 async function extractErrorPayload(response: Response): Promise<{ message: string; code?: string }> {
   try {
     const body = (await response.json()) as {
